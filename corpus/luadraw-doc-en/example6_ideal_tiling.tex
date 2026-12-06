@@ -1,0 +1,18 @@
+% source: luadraw-practice/luadraw-v3.8/doc/src/body-en/luadraw-doc-en-Ext-hyperbolicg.tex:276-292 (demo)
+\begin{luadraw}{name=example6_ideal_tiling}
+local ld = luadraw
+local pi = math.pi
+require 'luadraw_hyperbolicg'
+ld.hg_mode = "disc"
+local g = ld.graph:new{ window = {-1.1, 1.1, -1.1, 1.1}, size = {10, 10} }
+-- Disk background in secondary color
+g:Dcircle(0, 1, "fill=SkyBlue!30")
+-- Even-level tiling without outlines near ideal vertices
+local T0 = ld.hg_triangle_angles(pi/2, pi/3, "inf")
+g:Dhg_tiling(T0, {
+    fill = "MidnightBlue!75", draw = "none", min_size = 0.07
+})
+-- Redraw disk boundary on top
+g:Dcircle(0, 1, "line width=1")
+g:Show()
+\end{luadraw}

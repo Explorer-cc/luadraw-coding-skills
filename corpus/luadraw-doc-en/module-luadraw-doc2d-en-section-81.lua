@@ -1,4 +1,4 @@
--- source: luadraw-v3.5/luadraw/doc/src/body-en/luadraw-doc2d-en-section-7-Adding-Your-Own-Methods.tex (Luacode block)
+-- source: luadraw-practice/luadraw-v3.8/doc/src/body-en/luadraw-doc2d-en-section-7-Adding-Your-Own-Methods.tex:12-67 (Luacode)
 -- luadraw_fields.lua
 -- added methods to the graph class of the luadraw package
 -- to draw vector or gradient fields

@@ -1,4 +1,4 @@
--- source: luadraw-v3.5/luadraw/doc/src/body-en/luadraw-doc-en-Ext-cvx-polyhedra-nets.tex (Luacode block)
+-- source: luadraw-practice/luadraw-v3.8/doc/src/body-en/luadraw-doc-en-Ext-cvx-polyhedra-nets.tex:160-184 (Luacode)
 local ld = luadraw
 local pt3d = ld.pt3d
 local Origin, vecI, vecJ, vecK = pt3d.Origin, pt3d.vecI, pt3d.vecJ, pt3d.vecK

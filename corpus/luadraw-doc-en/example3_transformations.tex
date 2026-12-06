@@ -1,0 +1,31 @@
+% source: luadraw-practice/luadraw-v3.8/doc/src/body-en/luadraw-doc-en-Ext-hyperbolicg.tex:211-240 (demo)
+\begin{luadraw}{name=example3_transformations}
+local ld = luadraw
+local Z = ld.cpx.Z
+require 'luadraw_hyperbolicg'
+ld.hg_mode = "disc"
+local g = ld.graph:new{
+    window = {-1.15, 1.15, -1.15, 1.15}, size = {10, 10}
+}
+g:Dcircle(0, 1, "line width=1")
+-- Regular pentagon with vertex angle pi/2: {5, 4}
+local P0 = ld.hg_polyreg(5, 4)
+g:Dhg_polyline(P0, true, "fill=blue!30, draw=blue, line width=0.8")
+-- Rotation by 36° around the origin
+local P_rot = ld.hg_rotate(P0, 36, 0)
+g:Dhg_polyline(P_rot, true, "draw=blue, dashed, line width=0.6")
+-- Hyperbolic translation from the origin to A
+local A = Z(0.55, 0.2)
+local P_shift = ld.hg_shift(P0, 0, A)
+g:Dhg_polyline(P_shift, true,
+    "fill=orange!35, draw=orange!80!black, line width=0.8")
+-- Hyperbolic reflection across line (d)
+local d = {Z(-0.5, -0.4), Z(0.3, -0.6)}
+g:Dhg_line(d, "red, line width=0.8")
+local P_sym = ld.hg_sym(P0, d)
+g:Dhg_polyline(P_sym, true,
+    "fill=green!30, draw=DarkGreen, line width=0.8")
+g:Ddots({0, A})
+g:Dlabel("$O$", 0, {pos="NW"}, "$A$", A, {pos="E"})
+g:Show()
+\end{luadraw}

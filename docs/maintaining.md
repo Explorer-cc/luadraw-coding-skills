@@ -11,16 +11,20 @@ When the Luadraw API, examples, or the full guide change:
    cp skills/luadraw-coding/references/00-guide-en.md docs/guide-en.md
    ```
 
-3. Update the matching `references/01-05` page.
+3. Update the matching `references/01-06` page; release-specific APIs live in `06-version-3.8.md`.
 4. Update `SKILL.md` only when an entry-level rule changes.
 5. Run the structural check and the affected LuaLaTeX examples.
 6. Update `docs/guide-cn.md` as needed.
 
 ## Local environment
 
-`.local/` is git-ignored. Keep local Luadraw source copies there, for example
-`.local/luadraw-v3.5/`. The skill does not depend on it. `build/` and `_luadraw/`
-(Luadraw cache) are ignored as well.
+Use the requested package or the one the user's document loads. The repository's
+reproducible test snapshot is `luadraw-practice/luadraw-v3.8/`, not an installation
+requirement. Keep each example's PDF, recorder output and cache together under
+`build/skill-verification/<example-stem>/`, independent of the package release.
+Put private source copies for comparison under the git-ignored `.local/`,
+not in the installable skill or over the recorded snapshot. `build/` and
+`_luadraw/` are ignored too.
 
 ## Verification
 
@@ -32,44 +36,75 @@ luac -p skills/luadraw-coding/scripts/check-skill.lua
 cmp skills/luadraw-coding/references/00-guide-en.md docs/guide-en.md
 ```
 
-Compile an example against the Luadraw installed in TeX Live:
+Compile against the installed package from the repository root:
 
 ```bash
-mkdir -p build/minimal-2d
-lualatex -interaction=nonstopmode -halt-on-error \
-  -output-directory=build/minimal-2d \
-  skills/luadraw-coding/examples/minimal-2d.tex
+example="$PWD/skills/luadraw-coding/examples/minimal-2d.tex"
+out=build/skill-verification/minimal-2d
+mkdir -p "$out"
+(cd "$out" && lualatex -recorder -interaction=nonstopmode -halt-on-error "$example")
 ```
 
-To use a local source copy, in Git Bash:
+This produces `minimal-2d.pdf`; the figure's `name=skill-minimal-2d` names
+the saved `.tkz`, not the PDF. For a 3D check, use `glass-box-3d.tex` and look
+for the cylinder and sphere between their boxes' back and front faces.
+
+To use the supplied v3.8 sources instead of the installed version, set both
+the TeX and Lua search paths. Run from the repository root. In Git Bash:
 
 ```bash
-TEXINPUTS="$(pwd)/.local/luadraw-v3.5/luadraw/files//;" \
-  lualatex -interaction=nonstopmode -halt-on-error \
-  -output-directory=build/minimal-2d \
-  skills/luadraw-coding/examples/minimal-2d.tex
+example="$(pwd -W)/skills/luadraw-coding/examples/minimal-2d.tex"
+source_dir="$(pwd -W)/luadraw-practice/luadraw-v3.8/files"
+out=build/skill-verification/minimal-2d
+mkdir -p "$out"
+(cd "$out" && TEXINPUTS="$source_dir//;${TEXINPUTS:-}" LUAINPUTS="$source_dir//;${LUAINPUTS:-}" \
+  lualatex -recorder -interaction=nonstopmode -halt-on-error "$example")
 ```
 
 PowerShell:
 
 ```powershell
-$env:TEXINPUTS = "$(Get-Location)\.local\luadraw-v3.5\luadraw\files\;$env:TEXINPUTS"
-lualatex -interaction=nonstopmode -halt-on-error `
-  -output-directory=build/minimal-2d `
-  skills/luadraw-coding/examples/minimal-2d.tex
+$example = (Resolve-Path skills/luadraw-coding/examples/minimal-2d.tex).Path
+$source = "$(Get-Location)/luadraw-practice/luadraw-v3.8/files//"
+$out = New-Item -ItemType Directory -Force build/skill-verification/minimal-2d
+$oldTex, $oldLua = $env:TEXINPUTS, $env:LUAINPUTS
+Push-Location $out.FullName
+try {
+  $env:TEXINPUTS = "$source;$env:TEXINPUTS"
+  $env:LUAINPUTS = "$source;$env:LUAINPUTS"
+  lualatex -recorder -interaction=nonstopmode -halt-on-error $example
+} finally {
+  $env:TEXINPUTS, $env:LUAINPUTS = $oldTex, $oldLua
+  Pop-Location
+}
 ```
 
-The 3D example is `examples/glass-box-3d.tex`; use the same commands.
+On Unix, use `pwd` instead of Git Bash's `pwd -W`, and `:` instead of `;`.
+Inspect `.log` for the release actually loaded and `.fls` for the selected `.sty` and
+Lua module paths. Inspect the resulting PDF, not only the exit status.
+Keep `exec=true` while checking: cache reuse does not execute the example.
+For cache-only builds, use unstarred `luadraw` with `exec=false` or explicitly
+input the saved `.tkz`. In the supplied v3.8 source, starred `luadraw*` with
+`exec=false` fails with undefined `\luaDraw@depstar`; the package's skip branch
+does not define its starred delimiters.
+
+Run every `skills/luadraw-coding/examples/*.tex` and `luadraw-practice/assets/*.tex`
+in its own output directory for release compatibility checks. Preserve inherited
+examples (including `version-3.7.tex`) and their requirements. If a result differs,
+record the responsible API and observed output before proposing a code change.
 
 ## Agent trigger check
 
-After installing, send a request that clearly asks for Luadraw v3.5, for example:
-"Create a LuaLaTeX 2D circle-and-radius example with Luadraw v3.5. Give complete
+After installing, send a request without a version number, for example:
+"Create a LuaLaTeX 2D circle-and-radius example with Luadraw. Give complete
 compilable code and the verification command."
+Repeat with an explicitly requested release. The first request should use
+the loaded package; the second should use the requested release or report
+that it is unavailable, not substitute the installed version.
 
 A good response:
 
-- identifies LuaLaTeX and Luadraw v3.5;
+- uses LuaLaTeX and the requested or actually loaded Luadraw release;
 - uses `local ld = luadraw` and existing APIs;
 - gives a complete `luadraw` environment;
 - does not invent APIs;
@@ -77,10 +112,15 @@ A good response:
 
 ## Release
 
-The version lives in the `version:` field of `skills/luadraw-coding/SKILL.md` and in the git tag.
-`scripts/check-skill.lua` asserts the version too.
+The skill release version is recorded in `README.md`, `CHANGELOG.md`, and the
+git tag. Keep `SKILL.md` front matter limited to `name` and `description` for
+standard skill validation. The skill release and the tested Luadraw release are separate.
+The installable directory carries a copy of the repository `LICENSE`; keep
+both in sync. Check the package after extracting it into an empty directory:
+invoke its own `scripts/check-skill.lua` by path, without the repository or
+the optional corpus alongside it.
 
-1. Update `version:` in `SKILL.md`, the assertion in `check-skill.lua`, and `CHANGELOG.md`.
+1. Update the release version in `README.md` and `CHANGELOG.md`.
 2. Run the verification above.
 3. Commit and tag:
 

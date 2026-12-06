@@ -1,0 +1,23 @@
+% source: luadraw-practice/luadraw-v3.8/doc/src/body-en/luadraw-doc-en-Ext-mol.tex:136-157 (demo)
+\begin{luadraw}{name=mol_water_dimer}
+local ld = luadraw
+local pt3d = ld.pt3d
+local M, vecI, vecJ, vecK = pt3d.M, pt3d.vecI, pt3d.vecJ, pt3d.vecK
+local g = ld.graph3d:new{window={-4.5,3,-3.2,2}, viewdir={"central",35,65}, size={10,10}}
+require 'luadraw_mol'
+local d_OH = 2.0
+local half_a = math.rad(104.5 / 2)
+local O1  = M(-2.0, 0, 0.2)
+local H1a = O1 + d_OH * (math.cos(half_a) * vecI + math.sin(half_a) * vecJ)
+local H1b = O1 + d_OH * (-math.sin(half_a) * vecI - math.cos(half_a) * vecJ)
+local O2  = M(2.6, 0.8, 0.4)
+local H2a = O2 + d_OH * (0.6 * vecI + 0.5 * vecJ + 0.62 * vecK)
+local H2b = O2 + d_OH * (0.6 * vecI - 0.5 * vecJ - 0.62 * vecK)
+local mol = g:newMol(0.75, 0.20)
+mol.addAtom({O1, O2}, "O")
+mol.addAtom({H1a, H1b, H2a, H2b}, "H")
+mol.addBond({{O1, H1a}, {O1, H1b}, {O2, H2a}, {O2, H2b}})
+mol.addBond({{H1a, O2}}, "gray", 0.09, 1, nil, "dashed:6") -- or "dotted:6"
+g:Dmol(mol)
+g:Show()
+\end{luadraw}

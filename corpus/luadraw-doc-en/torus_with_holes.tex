@@ -1,0 +1,19 @@
+% source: luadraw-practice/luadraw-v3.8/doc/src/body-en/luadraw-doc3d-en-section-4-Faceted-Solids.tex:836-853 (demo)
+\begin{luadraw}{name=torus_with_holes}
+local ld = luadraw
+local pt3d = ld.pt3d
+local Origin, vecI, vecJ, vecK, M = pt3d.Origin, pt3d.vecI, pt3d.vecJ, pt3d.vecK, pt3d.M, pt3d.Mc
+local g = ld.graph3d:new{ window={-4,4,-3,2}, bg="lightgray!30", viewdir={"central",5,65}, size={10,10} }
+local cos, sin, pi = math.cos, math.sin, math.pi
+local R, r, rc = 2.75, 1, 0.6
+local f = function(t) return M(R+r*cos(t),0,r*sin(t)) end
+local C  = ld.rotcurve(f,-pi,pi,{Origin,vecK}, 30,-30, {grid={37,17}}) -- one-sixth of the torus
+local f = function(x,y,z) return y^2+z^2-rc^2 end -- f(x,y,z)=0 is the cylinder equation
+C = ld.cutfacet2(C,f,">") -- C is cut out using the cylinder.
+local torus = table.copy(C)
+for k = 1, 5 do -- the entire torus is reconstructed
+    torus = ld.concat(torus, ld.rotate3d(C,k*60,{Origin,vecK}))
+end
+g:Dfacet( torus, {usepalette={ld.palRainbow,"z"}, edgecolor="gray", edgewidth=1})
+g:Show()
+\end{luadraw}

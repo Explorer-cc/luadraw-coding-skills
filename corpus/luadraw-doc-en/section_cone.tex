@@ -1,0 +1,28 @@
+% source: luadraw-practice/luadraw-v3.8/doc/src/body-en/luadraw-doc3d-en-section-5-Dscene3d-Method.tex:363-389 (demo)
+\begin{luadraw}{name=section_cone}
+local ld = luadraw
+local pt3d = ld.pt3d
+local M, Origin, vecI, vecJ, vecK = pt3d.M, pt3d.Origin, pt3d.vecI, pt3d.vecJ, pt3d.vecK
+local g = ld.graph3d:new{window={-3,4,-6,3.75}, size={10,10} }
+ld.Hiddenlines = true; ld.Hiddenlinestyle = "dashed"
+local A, r, S = -3*vecK, 3, 3*vecK
+local C, n = vecJ-vecK, vecJ-0.25*vecK
+local cone = ld.cone(A,r,S, 100) -- faceted cone
+local P = {C, n}  -- plane
+if g:Cosine_incidence(P[2],P[1]) < 0 then P[2] = -P[2] end -- normal vector to P, directed toward the observer
+local I = g:Intersection3d(cone, P) -- edge type
+local function draw(border) -- draws the part of the cone bounded by 'border' (polyline3d)
+    g:Beginclip( ld.polyline2path3d(border) )
+    g:Dcone(A,r,S,{color="blue"})  -- cone clipped by 'border'
+    g:Endclip()
+end
+local front, back = ld.cutfacet(cone, P) -- cut the cone in two using the plane
+local Vcone = g:Classifyfacet(back) -- visible facets of the 'back' part
+draw(ld.border(Vcone))
+g:Dplane(P,vecI,8,8,'fill=pink, fill opacity=0.8') -- draw the plane
+Vcone = g:Classifyfacet(front) -- visible facets of the 'front' part
+draw(ld.border(Vcone))
+g:Dedges(I, {hidden=true}) -- draw the cross-section
+g:Dplane(P,vecI,8,8, ld.Hiddenlinestyle) -- outline of the plane
+g:Show()
+\end{luadraw}

@@ -1,0 +1,9 @@
+% source: luadraw-practice/luadraw-v3.8/doc/src/body-en/luadraw-doc-en-Ext-cvx-polyhedra-nets.tex:191-198 (TeXcode)
+\newcommand*\nb{\directlua{tex.print(luadraw.nbimages)}}
+\newcommand*\makeframe[1]{\directlua{luadraw.makeframe(#1)}}%
+
+\begin{animateinline}[poster=first,controls,loop]{8}
+\multiframe{\nb}{ik=1+1}{%
+\makeframe{\ik}%
+}%
+\end{animateinline}

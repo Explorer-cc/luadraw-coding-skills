@@ -1,0 +1,13 @@
+% source: luadraw-practice/luadraw-v3.8/doc/src/body-en/luadraw-doc2d-en-section-1-Introduction.tex:101-112 (TeXcode)
+\begin{luadraw}{ name=<filename>, exec=true/false, auto=true/false }
+local ld = luadraw
+-- create a new graph with a local name (this line is a comment)
+local g = ld.graph:new{ window={x1,x2,y1,y2 [,xscale,yscale]}, margin={top,right,bottom,left},
+size={width,height,ratio}, bg="color", border=true/false }
+-- build the g chart
+graphic instructions in Lua language ...
+-- display the g chart and save it in the <filename>.tkz file
+g:Show()
+-- or save it only in the <filename>.tkz file
+g:Save()
+\end{luadraw}

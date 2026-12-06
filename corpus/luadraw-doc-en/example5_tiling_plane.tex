@@ -1,0 +1,13 @@
+% source: luadraw-practice/luadraw-v3.8/doc/src/body-en/luadraw-doc-en-Ext-hyperbolicg.tex:261-272 (demo)
+\begin{luadraw}{name=example5_tiling_plane}
+local ld = luadraw
+local Z, pi = ld.cpx.Z, math.pi
+require 'luadraw_hyperbolicg'
+ld.hg_mode = "plane"
+local g = ld.graph:new{ window = {-3, 3, 0, 3.5}, size = {12, 7} }
+-- Schwarz triangle (pi/2, pi/3, pi/7)
+local T0 = ld.hg_triangle_angles(pi/2, pi/3, pi/7)
+g:Dhg_tiling(T0, { fill = "Teal!60", draw = "black", width = 3 })
+g:Dline({Z(-3, 0), Z(3, 0)}, "line width=1")
+g:Show()
+\end{luadraw}

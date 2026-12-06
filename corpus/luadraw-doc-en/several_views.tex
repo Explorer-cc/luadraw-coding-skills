@@ -1,10 +1,10 @@
-% source: luadraw-v3.5/luadraw/doc/src/body-en/luadraw-doc3d-en-section-4-Faceted-Solids.tex (demo: Cone section with multiple views)
+% source: luadraw-practice/luadraw-v3.8/doc/src/body-en/luadraw-doc3d-en-section-4-Faceted-Solids.tex:185-223 (demo)
 \begin{luadraw}{name=several_views}
 local ld = luadraw
 local pt3d = ld.pt3d
 local Origin, vecI, vecJ, vecK, M = pt3d.Origin, pt3d.vecI, pt3d.vecJ, pt3d.vecK, pt3d.M
-
 local g = ld.graph3d:new{window3d={-3,3,-3,3,-3,3}, size={10,10}, margin={0,0,0,0}}
+ld.Hiddenlines = true
 g:Labelsize("footnotesize")
 local y0, R = 1, 2.5
 local C = ld.cone(M(0,0,3),-6*vecK,R,35,true) -- open cone

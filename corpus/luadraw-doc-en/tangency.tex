@@ -1,10 +1,11 @@
-% source: luadraw-v3.5/luadraw/doc/src/body-en/luadraw-doc3d-en-section-3-Graphics-Methods.tex (demo: Points of tangency)
+% source: luadraw-practice/luadraw-v3.8/doc/src/body-en/luadraw-doc3d-en-section-3-Graphics-Methods.tex:693-720 (demo)
 \begin{luadraw}{name=tangency}
 local ld = luadraw
 local pt3d, cpx = ld.pt3d, ld.cpx
 local M, Z = pt3d.M, cpx.Z
 local O, I, J, K = M(0,0,0), M(1,0,0), M(0,1,0), M(0,0,1)
 local g = ld.graph3d:new{ size={10,10}, window={-5,5,-5,6} }
+ld.Hiddenlines = true
 g:Shift( Z(-2.5,3.5) ) -- cylinder
 local A, B, C, D = table.unpack( g:Cylinder_tangency(-3*K, 1.5, 2*K) )
 g:Dcylinder(-3*K, 1.5, 2*K, {color="blue"})

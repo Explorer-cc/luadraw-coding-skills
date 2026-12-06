@@ -1,0 +1,50 @@
+% luadraw 3.7：函数图、参数曲线、几何图形、坐标轴与标注
+% 先安装 luadraw 3.7（含 Lua 文件），再运行：
+% lualatex template-2d-basic.tex
+\documentclass[border=10pt]{standalone}
+\usepackage{luadraw}
+
+\begin{document}
+
+% 示例 1：函数图
+\begin{luadraw*}{name=func-plot}
+  local ld = luadraw
+  local I = ld.cpx.I
+  local g = ld.graph:new{
+    window = {-4, 4, -3, 3},
+    size = {10, 6},
+    margin = {0.5, 0.5, 0.5, 0.5},
+  }
+  g:Daxes({0, 1, 1}, {grid=true, gridcolor="lightgray", drawbox=true})
+  g:Dcartesian(function(x) return math.sin(x) end,
+    {x={-4, 4}, nbdots=200, draw_options="blue"})
+  g:Dcartesian(function(x) return 0.5 * math.cos(x) end,
+    {x={-4, 4}, nbdots=200, draw_options="red"})
+  -- luadraw* 不展开 TeX；Lua 字符串内用双反斜杠。
+  g:Dlabel("$\\sin(x)$", -2 + 2*I, {node_options="text=blue"})
+  g:Dlabel("$0.5\\cos(x)$", 2 + 2*I, {node_options="text=red"})
+  g:Show()
+\end{luadraw*}
+
+\hspace{1cm}
+
+% 示例 2：参数曲线与几何图形
+\begin{luadraw*}{name=param-geom}
+  local ld = luadraw
+  local I = ld.cpx.I
+  local g = ld.graph:new{window={-6, 6, -6, 6}, size={8, 8}}
+  g:Daxes({0, 1, 1}, {grid=true, gridcolor="lightgray", drawbox=true})
+  g:Dparametric(function(t)
+    return 0.3*t*math.cos(t) + 0.3*t*math.sin(t)*I
+  end, {t={0, 6*math.pi}, nbdots=500, draw_options="purple"})
+
+  local polygon = {2+I, 4+I, 4+3*I, 2+3*I}
+  g:Dpolyline(polygon, true, "draw=black, fill=yellow, line width=1pt")
+  g:Dcircle(1+4*I, 1, "green")
+  g:Ddots({1+4*I}, "color=red, mark size=2pt")
+  g:Dpolyline({-2+2*I, 2+2*I}, "blue")
+  g:Dpolyline({0, 2+3*I}, "orange, ->")
+  g:Show()
+\end{luadraw*}
+
+\end{document}

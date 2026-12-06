@@ -1,0 +1,36 @@
+% Luadraw v3.8: two neighboring hyperbolic tiles and a ball-and-stick water molecule.
+\documentclass[border=5pt]{standalone}
+\usepackage[3d]{luadraw}
+
+\begin{document}
+\begin{luadraw*}{name=skill-v38-disc}
+local ld = luadraw
+require 'luadraw_hyperbolicg'
+local g = ld.graph:new{window={-1.1,1.1,-1.1,1.1},size={5,5}}
+local previous = ld.hg_mode
+ld.hg_mode = "disc"
+local P = ld.hg_polyreg(5,4)  -- four of these pentagons meet at a vertex
+local Q = ld.hg_sym(P,{P[1],P[2]})  -- reflect across the shared geodesic
+-- The unit circle is the Euclidean boundary, not a hyperbolic circle.
+g:Dcircle(ld.cpx.Z(0,0),1,"gray")
+g:Dhg_polyline(P,true,"draw=blue!70!black,fill=blue!15")
+g:Dhg_polyline(Q,true,"draw=blue!70!black,fill=orange!25")
+ld.hg_mode = previous
+g:Show()
+\end{luadraw*}
+\qquad
+\begin{luadraw*}{name=skill-v38-water}
+local ld = luadraw
+require 'luadraw_mol'
+local M = ld.pt3d.M
+local g = ld.graph3d:new{window={-1.9,1.9,-1.1,1.6},size={5,4},viewdir="xOy"}
+local O, H1, H2 = M(0,0,0), M(-1.15,0.89,0), M(1.15,0.89,0)
+local water = g:newMol(0.42,0.10)
+-- Register atom radii and colors before deriving the two-tone bonds.
+water.addAtom(O,"O")
+water.addAtom({H1,H2},"H")
+water.addBond({{O,H1},{O,H2}})
+g:Dmol(water)
+g:Show()
+\end{luadraw*}
+\end{document}

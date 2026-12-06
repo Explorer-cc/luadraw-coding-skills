@@ -1,0 +1,26 @@
+% source: luadraw-practice/luadraw-v3.8/doc/src/body-en/luadraw-doc2d-en-section-2-Graphics-Methods.tex:1162-1186 (demo)
+\begin{luadraw}{name=param_path}
+local ld = luadraw
+local Z = ld.cpx.Z
+local g = ld.graph:new{ window={-0.5,2,-0.6,1.1}, size={10,10}}
+local A, B, C, D, E = Z(0.25,1), Z(1,-0.5), Z(1.5,0.5), Z(0.25,0.25), Z(0.25,-0.5)
+P = ld.spline({A,B,C,D,E})
+local p = ld.param_path(P)
+local T1, T2 = table.unpack(ld.solve(function(t) return p(t).im end, 0, 2))
+local L = ld.parametric(p,0,1)
+local I = ld.interL(L,L) -- self intersection
+g:Daxes({0,1,1},{arrows="thick,-Stealth",originpos={"none","none"}})
+g:Dpath(P,"thick")
+g:Dtangent(p, T1, 0.75, "red,semithick,Latex-Latex")
+g:Dtangent(p, T2, 0.75, "red,semithick,Latex-Latex")
+g:Ddots({p(T1), p(T2)}, "red")
+local dots = {}
+g:Dparallel_tangent(p,Z(1,0),{t={0,1}, len=0.5, draw_options="blue,Latex-Latex", out=dots})
+g:Dparallel_tangent(p,Z(0,1),{t={0,1}, len=0.5, draw_options="blue,Latex-Latex", out=dots})
+for _,t in ipairs(dots) do g:Ddots(p(t),"blue") end
+g:Ddots(I,"circle,fill=white")
+g:Ddots({A,B,C,D,E})
+g:Dlabel("$A$",A, {pos="E"},"$B$",B, {pos="S"},"$C$",C, {pos="W"},"$D$",D, {pos="N"},
+"$E$",E, {pos="S"}, "$I$", I[1],{pos="E",dist=0.1} )
+g:Show()
+\end{luadraw}

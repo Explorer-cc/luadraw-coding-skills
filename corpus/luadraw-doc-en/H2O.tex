@@ -1,0 +1,40 @@
+% source: luadraw-practice/luadraw-v3.8/doc/src/body-en/luadraw-doc3d-en-section-3-Graphics-Methods.tex:636-674 (demo)
+\begin{luadraw}{name=H2O}
+local ld = luadraw
+local pt3d = ld.pt3d
+local M, Z = pt3d.M, ld.cpx.Z
+local g = ld.graph3d:new{viewdir="yOz", window={-7.25,7.25,-5,7.25}, size={10,10}, bg="Beige"}
+local A, B, C, R, r, R2 = M(0,0,3.25), M(0,-3.25,0), M(0,3.25,0), 1.5, 0.5, 4
+local d = math.sqrt(R^2-r^2)
+local colorH, colorO = "gray", "red"
+local function options(color,angle)
+    return "draw=none, left color="..color..",right color="..color.."!50!black,middle color="..color.."!50, shading angle="..tostring(angle)
+end
+local function drawCyl(a,b)
+    local u = d*pt3d.normalize(b-a)
+    local c = (a+b)/2
+    local cyl1, cyl2 = g:Cylinder_outline(a+u,r,c), g:Cylinder_outline(b-u,r,c)
+    g:Dpath3d(cyl1.side, options(colorH,cyl1.angle))
+    g:Dpath3d(cyl2.side, options(colorO,cyl2.angle))
+end
+local function drawAtom(a,color)
+    g:Dsphere(a,R, {color=color,mode=ld.mBorder, edgestyle="noline"})
+end
+local function drawCloud()
+    local ab,ac,bc = table.unpack( g:Proj3d({(A+B)/2, (A+C)/2, (B+C)/2}) )
+    g:Beginclip( {ab+30*(ab-bc),bc,ac+30*(ac-bc),"l"} )
+        g:Dsphere(A,R2,{color=colorO,mode=ld.mBorder, edgestyle="noline",opacity=0.2})
+    g:Endclip()
+    g:Beginclip( {ab+30*(ab-bc),bc,bc+Z(0,-30),"l"} )
+        g:Dsphere(B,R2,{color="blue!50",mode=ld.mBorder, edgestyle="noline",opacity=0.2})
+    g:Endclip()
+    g:Beginclip( {ac+30*(ac-bc),bc,bc+Z(0,-30),"l"} )
+        g:Dsphere(C,R2,{color="blue!50",mode=ld.mBorder, edgestyle="noline",opacity=0.2})
+    g:Endclip()    
+end
+drawAtom(A,colorO); drawAtom(B,colorH); drawAtom(C,colorH)
+drawCyl(B,A); drawCyl(C,A); drawCloud()
+g:Dlabel3d( "$O$", A, {}, "$H$", B, {}, "$H$", C, {},
+"$2\\delta^-$", M(0,0,3.25+R2),{pos="N"}, "$\\delta^+$", M(0,3.25,-R2), {pos="S"}, "$\\delta^+$", M(0,-3.25,-R2), {})
+g:Show()
+\end{luadraw}

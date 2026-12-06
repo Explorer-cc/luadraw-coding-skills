@@ -1,0 +1,181 @@
+\subsection{Le module \emph{luadraw\_mol}}
+
+Le module \emph{luadraw\_mol} (chargé par \code{require 'luadraw\_mol'}) permet de représenter des structures moléculaires et cristallines en trois dimensions selon le modèle «~boules et bâtonnets~» (\emph{ball-and-stick}) : les atomes sont modélisés par des sphères ombrées et les liaisons chimiques par des cylindres ajustés exactement à la surface des sphères.
+
+\subsubsection{Fonctions principales}
+
+\begin{itemize}
+    \item \cmd{g:newMol(R1, r1)} : méthode d'un objet \texttt{graph3d} qui crée et renvoie un nouvel objet molécule \texttt{mol}.
+    \begin{itemize}
+        \item \argu{R1} : rayon de référence des atomes (correspondant au rayon de l'atome de carbone dans la convention CPK).
+        
+        \item \argu{r1} : rayon par défaut des cylindres représentant les liaisons.
+    \end{itemize}
+
+    \item \cmd{mol.addAtom(list, color [, r])} : ajoute un ou plusieurs atomes à la molécule.
+    \begin{itemize}
+        \item \argu{list} : un point 3D ou une liste de points 3D.
+        
+        \item \argu{color} : soit un \textbf{symbole chimique} issu de la table CPK (comme \val{"H"}, \val{"C"}, \val{"N"}, \val{"O"}, \val{"Cl"}, \val{"Fe"}, etc.), auquel cas la couleur et le rayon relatif sont attribués automatiquement ; soit une \textbf{couleur \texttt{xcolor}/TikZ} classique (comme \val{"red"}, \val{"gray!50"}, etc.).
+        
+        \item \argu{r} \emph{(optionnel)} : rayon spécifique de l'atome (remplace \argu{R1} ou l'échelle CPK).
+    \end{itemize}
+
+    \item \cmd{mol.addBond(list [, color, r, n, v, style])} : ajoute une ou plusieurs liaisons entre atomes. \emph{Remarque : les atomes doivent être déclarés avant leurs liaisons afin que les rayons et couleurs soient détectés automatiquement.}
+    \begin{itemize}
+        \item \argu{list} : un segment 3D \val{\{A,B\}} ou une liste de segments 3D \val{\{\{A1,B1\}, \{A2,B2\}, ...\}}.
+        
+        \item \argu{color} \emph{(optionnel)} : couleur de la liaison. Si \argu{color} vaut \nil (ou est omis), la liaison est automatiquement \textbf{bicolore} (moitié couleur de l'atome $A$, moitié couleur de l'atome $B$).
+        
+        \item \argu{r} \emph{(optionnel)} : rayon de la liaison (par défaut \argu{r1}).
+        
+        \item \argu{n} \emph{(optionnel)} : multiplicité de la liaison (\val{1} pour simple, \val{2} pour double, \val{3} pour triple ; défaut \val{1}).
+        
+        \item \argu{v} \emph{(optionnel)} : vecteur 3D définissant la normale au plan d'une liaison double (utile pour aligner les doubles liaisons dans le plan d'une molécule plane).
+        
+        \item \argu{style} \emph{(optionnel)} : style discontinu pour les liaisons faibles ou hydrogène :
+        \begin{itemize}
+            \item \val{"dashed"} ou \true : suite de 5 tirets cylindriques fermés (ou \val{"dashed:N"} / un entier \texttt{N} pour choisir le nombre de tirets).
+            
+            \item \val{"dotted"} : chapelet de 5 petites billes sphériques (ou \val{"dotted:N"} pour \texttt{N} billes).
+        \end{itemize}
+    \end{itemize}
+
+    \item \cmd{g:Dmol(mol)} : cette méthode dessine la molécule avec TikZ, il peut arriver parfois qu'il y ait de petites imperfections en fonction des angles de vue, au niveau de la jonction entre un atome et une liaison.
+    
+    \item \cmd{g:Dmol\_pov(mol, options)} : cette méthode dessine la molécule en utilisant le module \emph{luadraw\_povray}, et l'argument \argu{options} est passé à la méthode \cmd{g:Pov\_new()}. Cela suppose plusieurs choses : que POV-Ray soit opérationnel sur votre machine, que la compilation se fasse avec l'option \texttt{--shell-escape}, et que vous soyez en projection orthographique. L'image produite est automatiquement chargée, cependant ce n'est pas une image vectorielle.
+\end{itemize}
+
+\subsubsection{Table CPK intégrée}
+
+Le module expose la table globale \cmd{ld.CPK} associant à 38 éléments chimiques usuels une couleur \texttt{xcolor} et un facteur d'échelle \texttt{scale} relatif à \argu{R1} (où \val{C} vaut \val{1.00}, \val{H} vaut \val{0.60}, \val{O} vaut \val{0.92}, \val{N} vaut \val{0.95}, etc.). Il est possible de modifier ou d'ajouter un élément directement dans un script, par exemple : \codeln{ld.CPK["U"] = \{ color = "green!50!black", scale = 1.50 \}}
+
+
+\subsubsection{Galerie d'exemples}
+
+\begin{demo}{Éthanol ($\mathrm{CH_3-CH_2-OH}$) : table CPK et liaisons bicolores}
+\begin{luadraw}{name=mol_ethanol}
+local ld = luadraw
+local pt3d = ld.pt3d
+local M, vecI, vecJ, vecK = pt3d.M, pt3d.vecI, pt3d.vecJ, pt3d.vecK
+local g = ld.graph3d:new{window={-4.5,3,-2.5,2}, viewdir={"central",65,65}, size={10,10}}
+require 'luadraw_mol'
+local d_CC, d_CO, d_CH, d_OH = 2.1, 1.95, 1.5, 1.35
+local tet = math.rad(109.47 - 90)
+local cos_t, sin_t = math.cos(tet), math.sin(tet)
+local cos_60, sin_60 = 0.5, math.sqrt(3)/2
+local C1 = M(-1.2, -0.3, 0)
+local C2 = C1 + d_CC * (cos_t * vecI + sin_t * vecJ)
+local O  = C2 + d_CO * (cos_t * vecI - sin_t * vecJ)
+local H1 = C1 + d_CH * (-cos_t * vecI - sin_t * vecJ)
+local H2 = C1 + d_CH * (-cos_t * cos_60 * vecI + sin_t * vecJ + cos_t * sin_60 * vecK)
+local H3 = C1 + d_CH * (-cos_t * cos_60 * vecI + sin_t * vecJ - cos_t * sin_60 * vecK)
+local H4 = C2 + d_CH * (cos_t * cos_60 * vecI + sin_t * vecJ + cos_t * sin_60 * vecK)
+local H5 = C2 + d_CH * (cos_t * cos_60 * vecI + sin_t * vecJ - cos_t * sin_60 * vecK)
+local H6 = O  + d_OH * (math.cos(math.rad(15)) * vecI + math.sin(math.rad(15)) * vecJ)
+local mol = g:newMol(0.65, 0.18)
+mol.addAtom({C1, C2}, "C")
+mol.addAtom(O, "O")
+mol.addAtom({H1, H2, H3, H4, H5, H6}, "H")
+mol.addBond({{C1,C2}, {C2,O}, {O,H6}, {C1,H1}, {C1,H2}, {C1,H3}, {C2,H4}, {C2,H5}})
+g:Dmol(mol)
+g:Show()
+\end{luadraw}
+\end{demo}
+
+\begin{demo}{Benzène ($\mathrm{C_6H_6}$) : doubles liaisons orientées dans un plan}
+\begin{luadraw}{name=mol_benzene}
+local ld = luadraw
+local pt3d = ld.pt3d
+local vecI, vecJ, vecK = pt3d.vecI, pt3d.vecJ, pt3d.vecK
+local g = ld.graph3d:new{window={-4.5,4.5,-3,3}, viewdir={"central",15,60,25}, size={10,10}}
+require 'luadraw_mol'
+local d_CC, d_CH = 2.4, 1.6
+local C, H = {}, {}
+for k = 0, 5 do
+    local a = k * math.pi / 3
+    local dir = math.cos(a) * vecI + math.sin(a) * vecJ
+    C[k+1] = d_CC * dir
+    H[k+1] = (d_CC + d_CH) * dir
+end
+local mol = g:newMol(0.65, 0.22)
+mol.addAtom(C, "C")
+mol.addAtom(H, "H")
+for k = 1, 6 do
+    local next_k = (k % 6) + 1
+    local mult = (k % 2 == 1) and 2 or 1
+    mol.addBond({{C[k], C[next_k]}}, "gray", nil, mult, vecK)
+    mol.addBond({{C[k], H[k]}})
+end
+g:Dmol(mol)
+g:Show()
+\end{luadraw}
+\end{demo}
+
+\begin{demo}{Acétylène ($\mathrm{C_2H_2}$) : liaison triple}
+\begin{luadraw}{name=mol_acetylene}
+local ld = luadraw
+local M = ld.pt3d.M
+local g = ld.graph3d:new{window={-3,2.5,-2,2}, viewdir={"central",35,60}, size={10,10}}
+require 'luadraw_mol'
+local C1, C2 = M(-1.2, 0, 0), M(1.2, 0, 0)
+local H1, H2 = M(-2.8, 0, 0), M(2.8, 0, 0)
+local mol = g:newMol(0.65, 0.24)
+mol.addAtom({C1, C2}, "C")
+mol.addAtom({H1, H2}, "H")
+mol.addBond({{C1, C2}}, "gray", nil, 3)
+mol.addBond({{C1, H1}, {C2, H2}})
+g:Dmol(mol)
+g:Show()
+\end{luadraw}
+\end{demo}
+
+\begin{demo}{Dimère d'eau : liaison hydrogène en pointillés (\texttt{"dotted"} et \texttt{"dashed"})}
+\begin{luadraw}{name=mol_water_dimer}
+local ld = luadraw
+local pt3d = ld.pt3d
+local M, vecI, vecJ, vecK = pt3d.M, pt3d.vecI, pt3d.vecJ, pt3d.vecK
+local g = ld.graph3d:new{window={-4.5,3,-3.2,2}, viewdir={"central",35,65}, size={10,10}}
+require 'luadraw_mol'
+local d_OH = 2.0
+local half_a = math.rad(104.5 / 2)
+local O1  = M(-2.0, 0, 0.2)
+local H1a = O1 + d_OH * (math.cos(half_a) * vecI + math.sin(half_a) * vecJ)
+local H1b = O1 + d_OH * (-math.sin(half_a) * vecI - math.cos(half_a) * vecJ)
+local O2  = M(2.6, 0.8, 0.4)
+local H2a = O2 + d_OH * (0.6 * vecI + 0.5 * vecJ + 0.62 * vecK)
+local H2b = O2 + d_OH * (0.6 * vecI - 0.5 * vecJ - 0.62 * vecK)
+local mol = g:newMol(0.75, 0.20)
+mol.addAtom({O1, O2}, "O")
+mol.addAtom({H1a, H1b, H2a, H2b}, "H")
+mol.addBond({{O1, H1a}, {O1, H1b}, {O2, H2a}, {O2, H2b}})
+mol.addBond({{H1a, O2}}, "gray", 0.09, 1, nil, "dashed:6") -- or "dotted:6"
+g:Dmol(mol)
+g:Show()
+\end{luadraw}
+\end{demo}
+
+\begin{demo}{Maille cristalline cubique centrée (type $\mathrm{CsCl}$) : couleurs et rayons personnalisés}
+\begin{luadraw}{name=mol_cscl}
+local ld = luadraw
+local pt3d = ld.pt3d
+local M, vecI, vecJ, vecK = pt3d.M, pt3d.vecI, pt3d.vecJ, pt3d.vecK
+local g = ld.graph3d:new{window={-7,6,-7.25,6.25}, viewdir={"central",10,60,25}, size={10,10}}
+require 'luadraw_mol'
+local R, r, R2 = 1.125, 0.35, 1.75
+local a = 7.5
+local P = ld.parallelep(M(-a,-a,-a)/2, a*vecI, a*vecJ, a*vecK)
+local G = pt3d.isobar3d(P.vertices)
+local mol = g:newMol(R, r)
+mol.addAtom(G, "blue", R2)
+mol.addAtom(P.vertices, "red")
+for _, s in ipairs(ld.facetedges(P)) do
+    mol.addBond(s, "gray")
+end
+for _, v in ipairs(P.vertices) do
+    mol.addBond({{v, G}}, "gray!50!blue")
+end
+g:Dmol(mol)
+g:Show()
+\end{luadraw}
+\end{demo}

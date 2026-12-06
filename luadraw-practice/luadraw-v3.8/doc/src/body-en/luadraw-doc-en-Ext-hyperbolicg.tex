@@ -1,0 +1,293 @@
+\subsection{The \emph{luadraw\_mol} Module}
+
+\subsection{The \emph{luadraw\_hyperbolicg} Module}
+
+This module enables constructions and drawings in hyperbolic geometry in either the Poincaré upper half-plane model ($\operatorname{Im}(z) > 0$) or the Poincaré disk model ($|z| < 1$). It is loaded with the instruction:
+\codeln{require 'luadraw\_hyperbolicg'}
+
+\subsubsection{Configuration and Conversions}
+
+The global variable \cmd{ld.hg\_mode} sets the active model: \val{"plane"} (default value, upper half-plane) or \val{"disc"} (unit disk).
+
+\begin{itemize}
+    \item \cmd{ld.hg\_plane2disc(L)}: converts the argument \argu{L} (a complex affix, a list of affixes, or a list of lists of affixes) from the Poincaré half-plane to the Poincaré disk via the Cayley transform $z \mapsto \frac{z-i}{z+i}$. The ideal point \val{"inf"} is mapped to $1$.
+
+    \item \cmd{ld.hg\_disc2plane(L)}: converts the argument \argu{L} (a complex affix, a list of affixes, or a list of lists of affixes) from the Poincaré disk to the Poincaré half-plane via the inverse transform $z \mapsto -i\frac{z+1}{z-1}$. The ideal point $1$ is mapped to \val{"inf"}.
+
+    \item \cmd{ld.hg\_dist(A, B)}: returns the hyperbolic distance between interior points \argu{A} and \argu{B}.
+\end{itemize}
+
+\subsubsection{Hyperbolic Drawings}
+
+Functions prefixed with \cmd{ld.hg\_} return a path usable with \cmd{g:Dpath(...)}, whereas methods prefixed with \cmd{g:Dhg\_} directly draw the object with the graphical options \argu{draw\_options}(character string passed to the \drawcmd command)..
+
+\begin{itemize}
+    \item \cmd{ld.hg\_polyline(L, close)} and \cmd{g:Dhg\_polyline(L, close, draw\_options)}: builds or draws a hyperbolic polyline passing through the vertices in \argu{L} (closed if \argu{close} is \val{true}, \val{false} by default). Also supports ideal vertices on the boundary (including \val{"inf"} in \val{"plane"} mode).
+
+    \item \cmd{ld.hg\_line(A, B)} and \cmd{g:Dhg\_line(A, B, draw\_options)}: builds or draws the hyperbolic line (geodesic) passing through \argu{A} and \argu{B} (interior or ideal points, including \val{"inf"} in \val{"plane"} mode). Also accepts a pair \cmd{\{A, B\}}.
+
+    \item \cmd{ld.hg\_iline(A, B)} and \cmd{g:Dhg\_iline(A, B, draw\_options)}: builds or draws the hyperbolic line joining two ideal points \argu{A} and \argu{B} lying on the boundary ($|z|=1$ in \val{"disc"} mode, or on the real axis in \val{"plane"} mode, where either point may be \val{"inf"} or \val{nil} to denote the point at infinity).
+
+    \item \cmd{ld.hg\_circle(z0, r)} and \cmd{g:Dhg\_circle(z0, r, draw\_options)}: builds or draws the hyperbolic circle with center \argu{z0} and hyperbolic radius \argu{r}.
+
+    \item \cmd{g:Dhg\_horocycle(O, A, draw\_options)}: draws the horocycle tangent to the boundary at the ideal point \argu{O} and passing through the interior point \argu{A}. In \val{"plane"} mode, if \argu{O} is \val{"inf"} or \val{nil}, the horocycle is a horizontal Euclidean line passing through \argu{A}.
+
+    \item \cmd{g:Dhg\_angle(B, A, C, r, draw\_options)}: marks the hyperbolic angle $\widehat{BAC}$ (in particular a right angle) using the unit tangent vectors at \argu{A}, with Euclidean radius \argu{r}.
+
+    \item \cmd{g:Dhg\_markseg(A, B, n, len, dist, draw\_options)}: marks the hyperbolic segment $[AB]$ with \argu{n} ticks of length \argu{len} (default \val{0.25}) spaced by \argu{dist} (default \val{0.0625}).
+\end{itemize}
+
+\subsubsection{Isometries and Transformations}
+
+In the following functions, the argument \argu{L} may be a complex affix, a list of affixes, or a list of lists of affixes (including ideal points on the boundary and \val{"inf"} in \val{"plane"} mode).
+
+\begin{itemize}
+    \item \cmd{ld.hg\_sym(L, axis)}: returns the image of \argu{L} under the hyperbolic reflection across \argu{axis} = \cmd{\{A, B\}} (where \argu{A} and \argu{B} may be interior or ideal points).
+
+    \item \cmd{ld.hg\_symC(L, C)}: returns the image of \argu{L} under the hyperbolic point reflection centered at \argu{C}.
+
+    \item \cmd{ld.hg\_rotate(L, alpha, C)}: returns the image of \argu{L} under the hyperbolic rotation with center \argu{C} and angle \argu{alpha} (in degrees).
+
+    \item \cmd{ld.hg\_shift(L, A, B)}: returns the image of \argu{L} under the hyperbolic translation along the geodesic $(AB)$ that maps \argu{A} to \argu{B}.
+\end{itemize}
+
+\subsubsection{Geometric Constructions}
+
+\begin{itemize}
+    \item \cmd{ld.hg\_mid(A, B)}: returns the hyperbolic midpoint of segment $[AB]$.
+
+    \item \cmd{ld.hg\_tangentV(d, C)}: returns the unit tangent vector to the hyperbolic line \argu{d} = \cmd{\{A, B\}} at point \argu{C}, directed from \argu{A} to \argu{B}.
+
+    \item \cmd{ld.hg\_perp(d, C)}: returns two points defining the hyperbolic perpendicular to line \argu{d} passing through \argu{C}.
+
+    \item \cmd{ld.hg\_perp\_bisector(A, B)} (or \cmd{ld.hg\_med(A, B)}): returns two points defining the hyperbolic perpendicular bisector of segment $[AB]$.
+
+    \item \cmd{ld.hg\_bisector(B, A, C, external)}: returns two points defining the internal bisector (or external bisector if \argu{external} is \val{true}, \val{false} by default) of the hyperbolic angle $\widehat{BAC}$.
+
+    \item \cmd{ld.hg\_interD(d1, d2)}: returns the intersection point of two hyperbolic lines \argu{d1} and \argu{d2}, or \val{nil} if they do not intersect.
+
+    \item \cmd{ld.hg\_interL(L1, L2)}: returns the list of intersection points of two hyperbolic polylines \argu{L1} and \argu{L2}.
+
+    \item \cmd{ld.hg\_triangle\_angles(alpha, beta, gamma)}: returns the vertices \cmd{\{A, B, C\}} of a hyperbolic triangle whose interior angles (in radians) are \argu{alpha}, \argu{beta}, and \argu{gamma} (with $\alpha + \beta + \gamma < \pi$, otherwise returns \val{nil}). Each angle may also be \val{"inf"} (or \val{0}) to place the corresponding vertex at infinity on the boundary (ideal or semi-ideal triangle).
+
+    \item \cmd{ld.hg\_polyreg(n, p)} or \cmd{ld.hg\_polyreg(center, vertex, nb)}:
+    \begin{itemize}
+        \item First syntax: returns the list of vertices of a regular hyperbolic \argu{n}-gon suited for the regular tiling $\{n, p\}$ (with $(n-2)(p-2) > 4$), centered at the origin in \val{"disc"} mode or at $i$ in \val{"plane"} mode.
+
+        \item Second syntax: returns the list of vertices of a regular hyperbolic \argu{nb}-gon centered at \argu{center} with first vertex \argu{vertex}.
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Hyperbolic Tilings}
+
+The method \cmd{g:Dhg\_tiling(P0, max\_level, options)} (or \cmd{g:Dhg\_tiling(P0, options)}) generates a hyperbolic tiling by successive reflections starting from a fundamental polygon \argu{P0} (including polygons with ideal vertices).
+
+The options available in the \argu{options} table are:
+\begin{itemize}
+    \item \argu{min\_size}: minimum size (in centimeters on the final graph) below which a tile is no longer subdivided (default \val{0.05} when no depth \argu{max\_level} is specified). This criterion fills the space uniformly up to the boundary in both models.
+
+    \item \argu{max\_tiles}: maximum number of generated tiles (default \val{35000}).
+
+    \item \argu{mode}: selects which parity levels are painted: \val{0} (default) paints only even levels with \argu{fill}, \val{1} paints only odd levels with \argu{fill2} (or \argu{fill}), and \val{2} paints both parities by alternating \argu{fill} (even levels) and \argu{fill2} (odd levels).
+
+    \item \argu{draw}: stroke color of drawn tiles (default \val{"none"}).
+
+    \item \argu{fill}: fill color of even tiles (default \val{"blue"}). When \argu{fill} (and \argu{fill2}) is \val{"none"} and \argu{draw} is set, all tiles are drawn in wireframe.
+
+    \item \argu{fill2}: fill color of odd tiles (defaults to \argu{fill}).
+
+    \item \argu{width}: line width in tenths of a point (default \val{self.param.linewidth}).
+\end{itemize}
+
+\paragraph{NB}: This method uses the module \emph{luadraw\_pdfliteral} and its method\cmd{g:Dliteralpath()}, this module is automatically loaded.
+
+\paragraph{Geometric Conditions and 2-Coloring.}
+For the reflection tiling to cover the plane without overlaps, the interior angles of \argu{P0} must be integer submultiples of $\pi$ (or zero for ideal vertices):
+\begin{itemize}
+    \item For a triangle constructed via \cmd{ld.hg\_triangle\_angles(pi/p, pi/q, pi/r)} with $\frac{1}{p}+\frac{1}{q}+\frac{1}{r} < 1$ (where one or more of $p, q, r$ may be \val{"inf"}, such as the modular tiling $(2, 3, \infty)$), the tiling is always 2-colorable in a checkerboard pattern (\argu{mode} = \val{0}, \val{1}, or \val{2}).
+
+    \item For a regular polygon $\{n, p\}$ constructed via \cmd{ld.hg\_polyreg(n, p)} with $(n-2)(p-2) > 4$, the argument \argu{p} represents the number of polygons meeting at each vertex. A consistent \textbf{alternating 2-coloring} around every vertex is only possible when \textbf{\argu{p} is even} (for example $\{4, 6\}$, $\{5, 4\}$, $\{6, 4\}$, or $\{3, 8\}$). If \argu{p} is odd (such as $\{3, 7\}$ or $\{5, 5\}$), the tiling remains valid but should be drawn in wireframe by setting \argu{fill} = \val{"none"} and \argu{draw} = \val{"black"}.
+\end{itemize}
+
+
+\subsubsection{Examples}
+
+\begin{demo}{Remarkable triangle in both Poincaré models (half-plane and disk)}
+\begin{luadraw}{name=example1}
+local ld = luadraw
+local Z, cpx, pi = ld.cpx.Z, ld.cpx, math.pi
+require 'luadraw_hyperbolicg'
+ld.hg_mode = "plane"
+local g = ld.graph:new{ window = {-10, 10, 0, 10}, size = {18, 10} }
+local function draw(a,b,c)
+    -- triangle
+    g:Dhg_polyline({a,b,c}, true, "line width=0.6, fill=blue!30")
+    -- perp_bisectors and circumcenter
+    local Mab, Mbc = ld.hg_med(a,b), ld.hg_med(b,c)
+    local Mca = ld.hg_med(c,a)
+    local O = ld.hg_interD(Mab, Mbc)
+    local c1, a1, b1 = ld.hg_mid(a,b), ld.hg_mid(b,c), ld.hg_mid(c,a)
+    g:Dhg_line(Mab, "blue,dashed")
+    g:Dhg_line(Mbc, "blue,dashed")
+    g:Dhg_line(Mca, "blue,dashed")
+    g:Dhg_angle(b, c1, ld.hg_symC(O,c1))
+    g:Dhg_angle(c, a1, ld.hg_symC(O,a1))
+    g:Dhg_angle(c, b1, ld.hg_symC(O,b1))
+    g:Dhg_markseg(a,b1,1); g:Dhg_markseg(b1,c,1)
+    g:Dhg_markseg(b,c1,2); g:Dhg_markseg(c1,a,2)
+    g:Dhg_markseg(c,a1,3); g:Dhg_markseg(a1,b,3)
+    -- medians of the triangle
+    local G = ld.hg_interD({a,a1}, {b,b1})
+    g:Dhg_polyline({a,a1},'line width=0.6')
+    g:Dhg_polyline({b,b1},'line width=0.6')
+    g:Dhg_polyline({c,c1},'line width=0.6')
+    -- altitudes of the triangle 
+    local Ha = ld.hg_perp({b,c},a)
+    local Hb = ld.hg_perp({c,a},b)
+    local Hc = ld.hg_perp({a,b},c)
+    local H = ld.hg_interD(Ha, Hb)
+    g:Linecolor("DarkGreen")
+    g:Dhg_line(Ha,'line width=0.6,dashed')
+    g:Dhg_line(Hb,'line width=0.6,dashed')
+    g:Dhg_line(Hc,'line width=0.6,dashed')
+    c1 = ld.hg_interD(Hc,{a,b}); g:Dhg_angle(c,c1,b)
+    b1 = ld.hg_interD(Hb,{a,c}); g:Dhg_angle(b,b1,c)
+    a1 = ld.hg_interD(Ha,{b,c}); g:Dhg_angle(a,a1,c)
+    -- circumcircle
+    g:Dhg_circle(O, ld.hg_dist(a,O), "red,line width=0.8")
+    -- incircle
+    local Ba = ld.hg_bisector(b,a,c)
+    local Bb = ld.hg_bisector(a,b,c)
+    local I = ld.hg_interD(Ba, Bb)
+    local pI = ld.hg_interD({a,c}, ld.hg_perp({a,c},I))
+    g:Dhg_circle(I, ld.hg_dist(I,pI), "Gold, line width=0.8")
+    g:Filloptions("full","white"); g:Lineoptions("solid","black",6)
+    g:Ddots({a,b,c,O,G,H,I})
+    g:Filloptions("none","black")
+    g:Dlabel("$A$",a,{pos="NW"}, "$B$",b,{pos="SW"},
+        "$C$",c,{pos="SE"}, "$O$",O,{pos="W"},
+        "$G$",G,{pos="W"}, "$H$",H,{pos="N"}, "$I$",I,{pos="S"})
+end
+local A, B, C = Z(-3,5), Z(0.2,0.5), Z(4,3)
+g:Saveattr(); g:Viewport(-10,0,0,10); g:Coordsystem(-3.5,4.5,0,8)
+draw(A,B,C)
+g:Restoreattr()
+g:Dline({0,Z(0,1)}) -- separator
+g:Saveattr(); g:Viewport(0,10,0,10); g:Coordsystem(-1.1,1.1,-1.1,1.1)
+ld.hg_mode = "disc"
+g:Dcircle(0,1,"line width=1")
+draw(table.unpack(ld.hg_plane2disc({A,B,C})))
+g:Restoreattr()
+g:Show()
+\end{luadraw}
+\end{demo}
+
+\begin{demo}{Ideal points, ideal lines, and horocycles in the Poincaré disk}
+\begin{luadraw}{name=example2_horocycles}
+local ld = luadraw
+local Z, exp, pi = ld.cpx.Z, ld.cpx.exp, math.pi
+require 'luadraw_hyperbolicg'
+ld.hg_mode = "disc"
+local g = ld.graph:new{ window = {-1.2, 1.2, -1.2, 1.2}, size = {10, 10} }
+g:Dcircle(0, 1, "line width=1")
+-- Ideal triangle (angles 0, 0, 0)
+local T_ideal = ld.hg_triangle_angles("inf", "inf", "inf")
+g:Dhg_polyline(T_ideal, true, "fill=cyan!20, draw=blue, line width=0.8")
+-- Ideal line joining two boundary points
+local U, V = exp(Z(0, 1)*pi/4), exp(Z(0, 1)*5*pi/4)
+g:Dhg_iline(U, V, "red, dashed, line width=0.8")
+-- Family of horocycles tangent to the boundary at O = 1
+local O = Z(1, 0)
+for _, x in ipairs({-0.6, -0.2, 0.2, 0.6}) do
+    g:Dhg_horocycle(O, Z(x, 0), "DarkGreen, line width=0.6")
+end
+g:Ddots({O, U, V})
+g:Dlabel("$O$",O,{pos="E"}, "$U$",U,{pos="NE"}, "$V$",V,{pos="SW"})
+g:Show()
+\end{luadraw}
+\end{demo}
+
+\begin{demo}{Hyperbolic transformations: rotation, translation, and reflection}
+\begin{luadraw}{name=example3_transformations}
+local ld = luadraw
+local Z = ld.cpx.Z
+require 'luadraw_hyperbolicg'
+ld.hg_mode = "disc"
+local g = ld.graph:new{
+    window = {-1.15, 1.15, -1.15, 1.15}, size = {10, 10}
+}
+g:Dcircle(0, 1, "line width=1")
+-- Regular pentagon with vertex angle pi/2: {5, 4}
+local P0 = ld.hg_polyreg(5, 4)
+g:Dhg_polyline(P0, true, "fill=blue!30, draw=blue, line width=0.8")
+-- Rotation by 36° around the origin
+local P_rot = ld.hg_rotate(P0, 36, 0)
+g:Dhg_polyline(P_rot, true, "draw=blue, dashed, line width=0.6")
+-- Hyperbolic translation from the origin to A
+local A = Z(0.55, 0.2)
+local P_shift = ld.hg_shift(P0, 0, A)
+g:Dhg_polyline(P_shift, true,
+    "fill=orange!35, draw=orange!80!black, line width=0.8")
+-- Hyperbolic reflection across line (d)
+local d = {Z(-0.5, -0.4), Z(0.3, -0.6)}
+g:Dhg_line(d, "red, line width=0.8")
+local P_sym = ld.hg_sym(P0, d)
+g:Dhg_polyline(P_sym, true,
+    "fill=green!30, draw=DarkGreen, line width=0.8")
+g:Ddots({0, A})
+g:Dlabel("$O$", 0, {pos="NW"}, "$A$", A, {pos="E"})
+g:Show()
+\end{luadraw}
+\end{demo}
+
+\begin{demo}{Regular tiling $\{7, 3\}$ in the Poincaré disk}
+\begin{luadraw}{name=example4_tiling_disc}
+local ld = luadraw
+require 'luadraw_hyperbolicg'
+ld.hg_mode = "disc"
+local g = ld.graph:new{ window = {-1.1, 1.1, -1.1, 1.1}, size = {10, 10} }
+local P0 = ld.hg_polyreg(7, 3)
+-- Even and odd levels (mode = 2)
+g:Dhg_tiling(P0, {
+    fill = "RoyalBlue!70", fill2 = "CornflowerBlue!25",
+    draw = "white", mode = 2, width = 4
+})
+g:Dcircle(0, 1, "line width=1")
+g:Show()
+\end{luadraw}
+\end{demo}
+
+\begin{demo}{Schwarz triangle tiling $(\frac{\pi}{2}, \frac{\pi}{3}, \frac{\pi}{7})$ in the Poincaré half-plane}
+\begin{luadraw}{name=example5_tiling_plane}
+local ld = luadraw
+local Z, pi = ld.cpx.Z, math.pi
+require 'luadraw_hyperbolicg'
+ld.hg_mode = "plane"
+local g = ld.graph:new{ window = {-3, 3, 0, 3.5}, size = {12, 7} }
+-- Schwarz triangle (pi/2, pi/3, pi/7)
+local T0 = ld.hg_triangle_angles(pi/2, pi/3, pi/7)
+g:Dhg_tiling(T0, { fill = "Teal!60", draw = "black", width = 3 })
+g:Dline({Z(-3, 0), Z(3, 0)}, "line width=1")
+g:Show()
+\end{luadraw}
+\end{demo}
+
+\begin{demo}{Disk tiling by a semi-ideal triangle $(\frac{\pi}{2}, \frac{\pi}{3}, 0)$}
+\begin{luadraw}{name=example6_ideal_tiling}
+local ld = luadraw
+local pi = math.pi
+require 'luadraw_hyperbolicg'
+ld.hg_mode = "disc"
+local g = ld.graph:new{ window = {-1.1, 1.1, -1.1, 1.1}, size = {10, 10} }
+-- Disk background in secondary color
+g:Dcircle(0, 1, "fill=SkyBlue!30")
+-- Even-level tiling without outlines near ideal vertices
+local T0 = ld.hg_triangle_angles(pi/2, pi/3, "inf")
+g:Dhg_tiling(T0, {
+    fill = "MidnightBlue!75", draw = "none", min_size = 0.07
+})
+-- Redraw disk boundary on top
+g:Dcircle(0, 1, "line width=1")
+g:Show()
+\end{luadraw}
+\end{demo}

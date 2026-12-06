@@ -1,0 +1,35 @@
+% Luadraw v3.7: TikZ node connections and spatial markings.
+\documentclass[border=5pt]{standalone}
+\usepackage[3d]{luadraw}
+
+\begin{document}
+\begin{luadraw*}{name=skill-v37-nodes}
+local ld = luadraw
+local Z = ld.cpx.Z
+local g = ld.graph:new{window={-2,2,-1.5,1.5},size={5,4}}
+-- Nodes are resolved by TikZ, after Lua emits the drawing.
+-- Keep the Lua transformation matrix at identity for node strings.
+g:Dlabel("$A$",Z(-1,0),{node_options="name=A,draw,rounded corners"})
+g:Dlabel("$B$",Z(1,0),{node_options="name=B,draw,rounded corners"})
+g:Dpolyline2({"(A.east)",Z(0,1),"(B.north)"},false,"blue,thick,->")
+g:Show()
+\end{luadraw*}
+\qquad
+\begin{luadraw*}{name=skill-v37-marks}
+local ld = luadraw
+local pt3d = ld.pt3d
+local O, I, J, K = pt3d.Origin, pt3d.vecI, pt3d.vecJ, pt3d.vecK
+local g = ld.graph3d:new{window={-3,3,-2,2},size={7,5},viewdir={30,60}}
+require 'luadraw_decorations'
+local A, B, C = O, 2*I, 2*J
+g:Dpolyline3d({B,A,C},false,"thick")
+-- K is not parallel to either segment; it fixes the plane of each mark.
+g:Dmarkseg3d(A,B,K,2,0.2,0.12,60,"blue,thick")
+g:Dmarkseg3d(A,C,K,2,0.2,0.12,60,"blue,thick")
+-- The options-table overload requires luadraw_decorations.
+g:Dangle3d(B,A,C,{radius=0.4,sector_options="fill=orange!30",
+    arc_options="orange!80!black,thick",label="$90^\\circ$",pos="N",dist=0.4})
+g:Dlabel3d("$A$",A,{pos="S",dist=0.2},"$B$",B,{pos="SW"},"$C$",C,{pos="E"})
+g:Show()
+\end{luadraw*}
+\end{document}

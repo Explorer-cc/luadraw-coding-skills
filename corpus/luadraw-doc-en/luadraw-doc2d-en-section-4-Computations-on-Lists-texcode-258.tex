@@ -1,0 +1,23 @@
+% source: luadraw-practice/luadraw-v3.8/doc/src/body-en/luadraw-doc2d-en-section-4-Computations-on-Lists.tex:258-279 (TeXcode)
+\begin{luacode}
+local ld = luadraw
+resol = function(f,a,b) 
+    local y = ld.solve(f,a,b) 
+    if y == nil then tex.sprint("\\emptyset") 
+    else 
+        local str = y[1] 
+        for k = 2, #y do 
+            str = str..", "..y[k] 
+        end 
+        tex.sprint(str) 
+    end
+end
+\end{luacode}
+\def\solve#1#2#3{\directlua{resol(#1,#2,#3)}}%
+\begin{luacode}
+f1 = function(x) return math.cos(x)-x end
+f2 = function(x) return x^3-2*x^2+1/2 end
+\end{luacode}
+Solving the equation $\cos(x)=x$ in $[0;\frac{\pi}2]$ gives $\solve{f1}{0}{math.pi/2}$.\par
+Solving the equation $\cos(x)=x$ in $[\frac{\pi}2;\pi]$ gives $\solve{f1}{math.pi/2}{math.pi}$.\par
+Solving the equation $x^3-2x^2+\frac12=0$ in $[-1;2]$ gives: $\{\solve{f2}{-1}{2}\}$.

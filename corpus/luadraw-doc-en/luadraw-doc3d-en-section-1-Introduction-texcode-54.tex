@@ -1,0 +1,12 @@
+% source: luadraw-practice/luadraw-v3.8/doc/src/body-en/luadraw-doc3d-en-section-1-Introduction.tex:54-64 (TeXcode)
+\begin{luadraw}{ name=<filename>, exec=true/false, auto=true/false }
+local ld = luadraw
+-- create a new graph and give it a local name
+local g = ld.graph3d:new{ window3d={x1,x2,y1,y2,z1,z2 [,xscale,yscale,zscale]}, adjust2d=true/false, viewdir={30,60}, window={x1,x2,y1,y2 [,xscale,yscale]}, margin={top,right,bottom,left}, size={width,height,ratio}, bg="color", border=true/false }
+-- build graph g
+graph instructions in Lua language ...
+-- display graph g and save it in the file <filename>.tkz
+g:Show()
+-- or Save only in the <filename>.tkz file
+g:Save()
+\end{luadraw}

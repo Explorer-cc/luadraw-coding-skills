@@ -1,11 +1,11 @@
-% source: luadraw-v3.5/luadraw/doc/src/body-en/luadraw-doc-en-Ext-spherical.tex (demo: Adding paths)
+% source: luadraw-practice/luadraw-v3.8/doc/src/body-en/luadraw-doc-en-Ext-spherical.tex:581-622 (demo)
 \begin{luadraw}{name=spherical_strip}
 local ld = luadraw
 local M, Ms = ld.pt3d.M, ld.pt3d.Ms
 local g = ld.graph3d:new{ viewdir={30,70} }
 require 'luadraw_spherical'
 local R = 4
-g:Define_sphere({radius=R, arrowBstyle="-stealth", opacity=0.65})
+g:Define_sphere({radius=R, arrowBstyle="-stealth", opacity=0.8})
 local sphere_strip = function(p1,p2,n)
     n = n or math.ceil((p2-p1)/5)
     p1 = p1*ld.deg; p2 = p2*ld.deg

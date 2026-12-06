@@ -1,0 +1,79 @@
+% luadraw 3.7：参数曲面、旋转曲面、球体、圆柱与圆锥
+% 先安装 luadraw 3.7，再运行：lualatex template-3d-surface.tex
+\documentclass[border=10pt]{standalone}
+\usepackage[3d]{luadraw}
+
+\begin{document}
+
+% 示例 1：z = sin(sqrt(x^2+y^2))，按面片重心高度着色
+\begin{luadraw*}{name=surface-basic}
+  local ld = luadraw
+  local M = ld.pt3d.M
+  local u, v = ld.linspace(-3, 3, 40), ld.linspace(-3, 3, 40)
+  -- surface 直接返回面片列表，不含 facets 或 bbox 字段。
+  local S = ld.surface(function(x, y)
+    return M(x, y, math.sin(math.sqrt(x^2+y^2)))
+  end, {u, v})
+  local g = ld.graph3d:new{
+    window3d = {ld.getbounds3d(S)},
+    viewdir = {30, 50},
+    size = {10, 8},
+    margin = {2, 2, 2, 2},
+  }
+  g:Dboxaxes3d({grid=true, gridcolor="gray", fillcolor="lightgray"})
+  g:Dfacet(S, {
+    usepalette = {ld.palRainbow, function(facet)
+      return ld.pt3d.isobar3d(facet).z
+    end},
+    edgecolor = "gray",
+    edgewidth = 0.3, -- 单位为 0.1 pt
+    reverse = true,
+  })
+  g:Show()
+\end{luadraw*}
+
+\hspace{1cm}
+
+% 示例 2：带起伏的空间母线绕 Z 轴旋转
+\begin{luadraw*}{name=rotcurve}
+  local ld = luadraw
+  local pt3d = ld.pt3d
+  local p = function(t)
+    return pt3d.M(1+0.3*math.cos(3*t), 0.3*math.sin(3*t), t)
+  end
+  -- 母线参数用弧度；旋转角用度。
+  local S = ld.rotcurve(p, 0, 2*math.pi,
+    {pt3d.Origin, pt3d.vecK}, 0, 360)
+  local g = ld.graph3d:new{
+    window3d = {ld.getbounds3d(S)},
+    viewdir = {40, 30},
+    size = {8, 10},
+  }
+  g:Dboxaxes3d({grid=true, gridcolor="lightgray"})
+  g:Dfacet(S, {color=ld.Crimson, edgecolor=ld.rgb(ld.Gold), edgewidth=0.5, reverse=true})
+  g:Show()
+\end{luadraw*}
+
+\hspace{1cm}
+
+% 示例 3：球体、圆柱与圆锥
+\begin{luadraw*}{name=solids}
+  local ld = luadraw
+  local M = ld.pt3d.M
+  local g = ld.graph3d:new{
+    window3d = {-2, 4, -3, 3, -2, 5},
+    viewdir = {30, 25},
+    size = {10, 8},
+  }
+  g:Dboxaxes3d({grid=true, gridcolor="lightgray"})
+  g:Dsphere(ld.pt3d.Origin, 1.5, {color="blue", edgecolor="lightgray"})
+  -- 三参数几何形式：底面中心、半径、顶面中心（不是高度向量）。
+  g:Dcylinder(M(3, 0, 0), 1, M(3, 0, 3),
+    {color="green", gradient=true, edgecolor="lightgray"})
+  -- 底面中心、半径、顶点。
+  g:Dcone(M(0, 0, 3), 1, M(0, 0, 5),
+    {color="red", gradient=true, apex=true, edgecolor="lightgray"})
+  g:Show()
+\end{luadraw*}
+
+\end{document}

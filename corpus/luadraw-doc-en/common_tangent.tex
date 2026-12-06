@@ -1,0 +1,15 @@
+% source: luadraw-practice/luadraw-v3.8/doc/src/body-en/luadraw-doc2d-en-section-2-Graphics-Methods.tex:290-303 (demo)
+\begin{luadraw}{name=common_tangent}
+local ld = luadraw
+local cpx = ld.cpx
+local i, cos, sin, pi = cpx.I, math.cos, math.sin, math.pi
+local g = ld.graph:new{window={-4,5,-4,4}, size={10,10}}
+local p1 = function(t) return  2-2*i+ cos(t)+i*sin(t) end -- ellipse
+local p2 = function(t) return 4*cos(3*t)*cpx.exp(i*t) end -- autre
+local dots = {}
+g:Dparametric(p1,{t={-pi,pi}, draw_options="green,thick"})
+g:Dparametric(p2,{t={-pi,pi}, draw_options="red,thick"})
+g:Dcommon_tangent(p1,p2,{t1={-pi,pi}, t2={-pi,pi}, draw_options='blue', out=dots})
+g:Ddots(dots)
+g:Show()
+\end{luadraw}

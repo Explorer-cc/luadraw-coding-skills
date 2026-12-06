@@ -1,0 +1,23 @@
+% source: luadraw-practice/luadraw-v3.8/doc/src/body-en/luadraw-doc-en-Ext-hyperbolicg.tex:186-207 (demo)
+\begin{luadraw}{name=example2_horocycles}
+local ld = luadraw
+local Z, exp, pi = ld.cpx.Z, ld.cpx.exp, math.pi
+require 'luadraw_hyperbolicg'
+ld.hg_mode = "disc"
+local g = ld.graph:new{ window = {-1.2, 1.2, -1.2, 1.2}, size = {10, 10} }
+g:Dcircle(0, 1, "line width=1")
+-- Ideal triangle (angles 0, 0, 0)
+local T_ideal = ld.hg_triangle_angles("inf", "inf", "inf")
+g:Dhg_polyline(T_ideal, true, "fill=cyan!20, draw=blue, line width=0.8")
+-- Ideal line joining two boundary points
+local U, V = exp(Z(0, 1)*pi/4), exp(Z(0, 1)*5*pi/4)
+g:Dhg_iline(U, V, "red, dashed, line width=0.8")
+-- Family of horocycles tangent to the boundary at O = 1
+local O = Z(1, 0)
+for _, x in ipairs({-0.6, -0.2, 0.2, 0.6}) do
+    g:Dhg_horocycle(O, Z(x, 0), "DarkGreen, line width=0.6")
+end
+g:Ddots({O, U, V})
+g:Dlabel("$O$",O,{pos="E"}, "$U$",U,{pos="NE"}, "$V$",V,{pos="SW"})
+g:Show()
+\end{luadraw}

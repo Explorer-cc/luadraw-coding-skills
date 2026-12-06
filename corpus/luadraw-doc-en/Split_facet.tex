@@ -1,0 +1,22 @@
+% source: luadraw-practice/luadraw-v3.8/doc/src/body-en/luadraw-doc-en-Ext-spherical.tex:663-683 (demo)
+\begin{luadraw}{name=Split_facet}
+local ld = luadraw
+local pt3d = ld.pt3d
+local M, Origin, vecI, vecJ, vecK = pt3d.M, pt3d.Origin, pt3d.vecI, pt3d.vecJ, pt3d.vecK
+local g = ld.graph3d:new{ size={10,10}, margin=0 }
+require 'luadraw_spherical'
+local r1, dr = 4.5, 0.75
+local r2, r3, r4 = r1-dr, r1-2*dr, r1-3*dr
+-- teal
+g:Dhalf_sphere(Origin, r1, -vecJ, {color="teal", mode=ld.mShadedOnly})
+-- yellow
+g:Dpath3d({r2*vecI,Origin,-r2*vecI,r2,-1,vecJ,"ca"}, "draw=none,fill=yellow!80!black")
+g:Dquater_sphere(Origin, r2, vecJ, -vecK, {color="yellow", mode=ld.mShadedOnly})
+-- gray
+g:Dpath3d({r3*vecI,Origin,-r3*vecI,r3,-1,vecJ,"ca"}, "draw=none,fill=gray")
+g:Dpath3d({r3*vecI,Origin,-r3*vecI,r3,1,vecK,"ca"},"draw=none,fill=gray")
+g:Deighth_sphere(Origin, r3, -vecI, vecJ, vecK, {color="gray", mode=ld.mShadedOnly})
+-- orange
+g:Deighth_sphere(Origin, r4, vecI, vecJ, vecK, {color="orange", mode=ld.mShadedOnly})
+g:Show()
+\end{luadraw}

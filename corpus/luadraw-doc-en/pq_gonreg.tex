@@ -1,0 +1,22 @@
+% source: luadraw-practice/luadraw-v3.8/doc/src/body-en/luadraw-doc2d-en-section-2-Graphics-Methods.tex:419-439 (demo)
+\begin{luadraw}{name=pq_gonreg}
+local ld = luadraw
+local cpx = ld.cpx
+local Z, i = cpx.Z, cpx.I
+local g = ld.graph:new{ size={10,10}, margin=0 }
+g:Linewidth(6)
+local pos1, pos2, pos3, pos4 = Z(0,3), Z(0,2), Z(0,1.25), Z(0,4.25)
+local star1 = ld.pq_gonreg(pos1, pos1+i/2, {5,2})
+local star2 = ld.pq_gonreg(pos2, pos2+i/3, {7,3})
+local star3 = ld.pq_gonreg(pos3, pos3+i/4, {10,4})
+local star4 = ld.pq_gonreg(pos4, pos4+i/2, {6,2})
+for k = 0, 330, 30 do
+    g:Dpolyline(star1, true, "line width=1.2"); g:Dpolyline(star1, "draw=none, fill=yellow")
+    g:Dpolyline(star2, true)
+    g:Dpolyline(star3, true, "line width=1.2"); g:Dpolyline(star3, "draw=none, fill=green")
+    g:Dpolyline(star4, true)
+    g:Rotate(30)
+end
+g:Dpolyline( ld.pq_gonreg(0,i/1.75,{11,5}), true)
+g:Show()
+\end{luadraw}

@@ -1,4 +1,4 @@
-% source: luadraw-v3.5/luadraw/doc/src/body-en/luadraw-doc-en-Ext-spherical.tex (demo: Cube in a Sphere)
+% source: luadraw-practice/luadraw-v3.8/doc/src/body-en/luadraw-doc-en-Ext-spherical.tex:388-423 (demo)
 \begin{luadraw}{name=cube_in_sphere}
 local ld = luadraw
 local cpx, pt3d = ld.cpx, ld.pt3d
@@ -29,9 +29,9 @@ g:Dlabel("Hiddenlines=true",0.5-4.5*cpx.I,{})
 g:Restoreattr()
 
 g:Saveattr(); g:Viewport(0,9,-4,5); g:Coordsystem(-5,5,-5,5)
-ld.Hiddenlines = false; g:Define_sphere({radius=R,opacity=0.7, arrowBstyle = "-stealth"} )
+ld.Hiddenlines = false; g:Define_sphere({radius=R,opacity=0.8, arrowBstyle = "-stealth"} )
 dessin()
-g:Dlabel("Hiddenlines=false, opacity=0.7",0.5-4.5*cpx.I,{})
+g:Dlabel("Hiddenlines=false, opacity=0.8",0.5-4.5*cpx.I,{})
 g:Restoreattr()
 g:Show()
 \end{luadraw}

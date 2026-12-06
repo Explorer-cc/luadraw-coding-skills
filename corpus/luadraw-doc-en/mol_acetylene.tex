@@ -1,0 +1,16 @@
+% source: luadraw-practice/luadraw-v3.8/doc/src/body-en/luadraw-doc-en-Ext-mol.tex:118-132 (demo)
+\begin{luadraw}{name=mol_acetylene}
+local ld = luadraw
+local M = ld.pt3d.M
+local g = ld.graph3d:new{window={-3,2.5,-2,2}, viewdir={"central",35,60}, size={10,10}}
+require 'luadraw_mol'
+local C1, C2 = M(-1.2, 0, 0), M(1.2, 0, 0)
+local H1, H2 = M(-2.8, 0, 0), M(2.8, 0, 0)
+local mol = g:newMol(0.65, 0.24)
+mol.addAtom({C1, C2}, "C")
+mol.addAtom({H1, H2}, "H")
+mol.addBond({{C1, C2}}, "gray", nil, 3)
+mol.addBond({{C1, H1}, {C2, H2}})
+g:Dmol(mol)
+g:Show()
+\end{luadraw}

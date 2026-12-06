@@ -1,0 +1,28 @@
+% source: luadraw-practice/luadraw-v3.8/doc/src/body-en/luadraw-doc-en-Ext-mol.tex:59-85 (demo)
+\begin{luadraw}{name=mol_ethanol}
+local ld = luadraw
+local pt3d = ld.pt3d
+local M, vecI, vecJ, vecK = pt3d.M, pt3d.vecI, pt3d.vecJ, pt3d.vecK
+local g = ld.graph3d:new{window={-4.5,3,-2.5,2}, viewdir={"central",65,65}, size={10,10}}
+require 'luadraw_mol'
+local d_CC, d_CO, d_CH, d_OH = 2.1, 1.95, 1.5, 1.35
+local tet = math.rad(109.47 - 90)
+local cos_t, sin_t = math.cos(tet), math.sin(tet)
+local cos_60, sin_60 = 0.5, math.sqrt(3)/2
+local C1 = M(-1.2, -0.3, 0)
+local C2 = C1 + d_CC * (cos_t * vecI + sin_t * vecJ)
+local O  = C2 + d_CO * (cos_t * vecI - sin_t * vecJ)
+local H1 = C1 + d_CH * (-cos_t * vecI - sin_t * vecJ)
+local H2 = C1 + d_CH * (-cos_t * cos_60 * vecI + sin_t * vecJ + cos_t * sin_60 * vecK)
+local H3 = C1 + d_CH * (-cos_t * cos_60 * vecI + sin_t * vecJ - cos_t * sin_60 * vecK)
+local H4 = C2 + d_CH * (cos_t * cos_60 * vecI + sin_t * vecJ + cos_t * sin_60 * vecK)
+local H5 = C2 + d_CH * (cos_t * cos_60 * vecI + sin_t * vecJ - cos_t * sin_60 * vecK)
+local H6 = O  + d_OH * (math.cos(math.rad(15)) * vecI + math.sin(math.rad(15)) * vecJ)
+local mol = g:newMol(0.65, 0.18)
+mol.addAtom({C1, C2}, "C")
+mol.addAtom(O, "O")
+mol.addAtom({H1, H2, H3, H4, H5, H6}, "H")
+mol.addBond({{C1,C2}, {C2,O}, {O,H6}, {C1,H1}, {C1,H2}, {C1,H3}, {C2,H4}, {C2,H5}})
+g:Dmol(mol)
+g:Show()
+\end{luadraw}

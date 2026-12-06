@@ -1,0 +1,37 @@
+# Maintaining the Luadraw skills
+
+This repository ships instructions and LuaLaTeX examples, not the Luadraw package itself. The installable unit is [skills/luadraw-coding/](skills/luadraw-coding/). The [Chinese practice skill](luadraw-practice/SKILL.md) has its own API reference, FAQ and templates. A change in upstream behavior can affect both; editing one does not update the other.
+
+## Run an example against the intended package
+
+Teach the drawing method independently of package releases. For a user project, inspect the requested release or, if unspecified, the one the document loads. For repository corpus updates and reproducible checks, use the [recorded source snapshot](luadraw-practice/luadraw-v3.8/) and its matching manual. A result from that snapshot is not a compatibility claim about other releases.
+
+1. Choose a file from `skills/luadraw-coding/examples/` or `luadraw-practice/assets/`. Run LuaLaTeX in `build/skill-verification/<example-stem>/` against the absolute `.tex` path. This isolates relative `_luadraw/` caches, PDFs and logs. Keep the verification root stable across releases; record the package version in the log, not the directory name.
+2. For a specific source tree, prepend its absolute `files//` directory to **both** `TEXINPUTS` and `LUAINPUTS`. The recursive `//` includes `extensions/`; a trailing path separator preserves the TeX defaults. Use `;` on Windows and `:` on Unix. For the installed package, leave the search paths alone. See [the shell and PowerShell commands](docs/maintaining.md#verification).
+3. Compile with `lualatex -recorder -interaction=nonstopmode -halt-on-error`. Execute the Lua (`exec=true`, the default). `g:Show()` emits the picture and writes its `.tkz`; merely including an existing `.tkz` does not exercise the example. Read the `.log` for the package version, the `INPUT` entries in the `.fls` for the loaded Luadraw `.sty` **and Lua modules**, then inspect the rendered PDF.
+
+## Propagate an API change
+
+| Change starts here | What to update next |
+| --- | --- |
+| `doc/src/body-en/luadraw-doc-en-History.tex` in the supplied release | Use the release notes as an inventory. Locate each named symbol in `files/` or `files/extensions/` and its example in the matching English manual. The function body, not the release-note spelling or header comment, settles the contract. |
+| A new or changed function, method, option or default | Update the [release reference](skills/luadraw-coding/references/06-version-3.8.md) and the [practice API reference](luadraw-practice/references/api-reference.md). Specify the required `require`, receiver (`ld.f` versus `g:Method`), argument order, accepted types, defaults, return values and relevant failure cases. Follow wrappers to the callee that actually applies the default. |
+| An existing workflow, example or requirement | Treat it as a compatibility case. Keep the original code and expected output. Record which calls are affected and test them on the new source. Keep valid lessons regardless of the version that introduced them. If a contract breaks, document the observed difference and the supported alternative; do not rewrite or delete the original example as part of the review. |
+| A full-guide change | Edit [the canonical English guide](skills/luadraw-coding/references/00-guide-en.md), copy it byte-for-byte to `docs/guide-en.md`, and apply the corresponding change in `docs/guide-cn.md`. The two published English files are not independent translations. |
+| A release replacement | Update the current source pointers in both skills, README, changelog and verification commands. Remove obsolete build output, not maintained examples, prior requirements or useful workarounds. Preserve the packaged checker's coverage of inherited examples. An older version in an example name or provenance note is not an instruction to load that version. The skill's release number is separate from the Luadraw API version. |
+
+When a diff removes a worked example, constraint, or workaround, follow its old path with `git log --follow -- <path>` and compare the relevant revisions with `git show <commit>:<old-path>`. Identify where the current skill still teaches it, including any condition that made the technique work. A replacement example, a higher file count, or the fact that Git still has the text is not proof of retention. Restore any missing lesson in the relevant guide. If the old advice no longer works, explain when it applied and what to use instead.
+
+## Refresh the official corpus
+
+[corpus/README.md](corpus/README.md) indexes three collections. Only `corpus/luadraw-doc-en/` is derived from the supplied release. Never rewrite a StackExchange answer or a GitHub discussion as if its author had used the new API.
+
+- Read each `doc/src/body-en/*.tex` as text. Match complete `demo`, `Luacode` and `TeXcode` environments on their own delimiter lines; a `demo` opener may have an optional label and a caption containing nested braces. Copy the body, not the caption or the display delimiters. Do not execute the example or expand TeX to extract it.
+- Use the Luadraw `name` for a named example's `.tex` filename. For unnamed blocks use a chapter/block identifier; preserve existing names used by guide references when the block still corresponds. A `Luacode` display can contain TeX: keep a `luadraw` environment as `.tex`; for a pure Lua listing inside `luacode*`, extract the Lua body as `.lua`. Some listings are deliberately incomplete syntax examples.
+- Put a single source line before each body: `% source: <repo-relative-path>:<first>-<last> (<kind>)` for TeX, `-- source: ...` for Lua. Use one-based inclusive lines for the exact content copied. If a wrapper is stripped, the range must exclude it too. Detect duplicate output names before writing. If the new manual changes or drops an existing listing, retain the previous distinct body and attribution in `corpus/luadraw-doc-history/`. Recompute the index counts; do not relabel historical code as current.
+
+## Review a release in three passes, in order
+
+1. **Upstream and API.** Compare release-note items to the implementation and the examples. Exercise behavior that can return plausible but wrong results, not just whether a symbol exists. For example, check coordinates after a geometric cut and test containment separately from intersection. For the official corpus, independently enumerate the upstream blocks; require one output per block and compare every body to its cited range after normalizing line endings.
+2. **Documentation and distribution.** Resolve relative links and upstream paths, check for obsolete baselines and generated artifacts, and compare the two English guides byte-for-byte. Run `luac -p skills/luadraw-coding/scripts/check-skill.lua` and `lua skills/luadraw-coding/scripts/check-skill.lua`. Build `build/skill-package/luadraw-coding.skill` as a ZIP with exactly one top-level `luadraw-coding/` directory from `skills/`; exclude `build/`, `corpus/` and the upstream distribution. Extract into an empty directory and run the packaged checker there.
+3. **Runtime and rendering.** Compile the shipped examples and practice templates against the selected source tree as described above. For a documented limitation, run the failing case and its supported alternative separately. Inspect the PDFs, not just exit codes. Keep current verification output under `build/` and report which checks passed or failed; do not describe an optional external renderer as tested unless it ran.

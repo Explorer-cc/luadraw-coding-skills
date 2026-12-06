@@ -1,0 +1,290 @@
+\subsection{Le module \emph{luadraw\_hyperbolicg}}
+
+Ce module permet de réaliser des constructions et des tracés en géométrie hyperbolique dans le modèle du demi-plan de Poincaré ($\operatorname{Im}(z) > 0$) ou dans celui du disque de Poincaré ($|z| < 1$). Il se charge avec l'instruction :
+\codeln{require 'luadraw\_hyperbolicg'}
+
+\subsubsection{Configuration et conversions}
+
+La variable globale \cmd{ld.hg\_mode} définit le modèle utilisé : \val{"plane"} (valeur par défaut, demi-plan supérieur) ou \val{"disc"} (disque unité).
+
+\begin{itemize}
+    \item \cmd{ld.hg\_plane2disc(L)} : convertit l'argument \argu{L} (un affixe, une liste d'affixes ou une liste de listes d'affixes) du demi-plan de Poincaré vers le disque de Poincaré via la transformation $z \mapsto \frac{z-i}{z+i}$. Le point idéal \val{"inf"} est envoyé sur $1$.
+
+    \item \cmd{ld.hg\_disc2plane(L)} : convertit l'argument \argu{L} (un affixe, une liste d'affixes ou une liste de listes d'affixes) du disque de Poincaré vers le demi-plan de Poincaré via la transformation $z \mapsto -i\frac{z+1}{z-1}$. Le point idéal $1$ est envoyé sur \val{"inf"}.
+
+    \item \cmd{ld.hg\_dist(A, B)} : renvoie la distance hyperbolique entre les points intérieurs \argu{A} et \argu{B}.
+\end{itemize}
+
+\subsubsection{Tracés hyperboliques}
+
+Les fonctions préfixées par \cmd{ld.hg\_} renvoient un chemin (\emph{path}) utilisable avec \cmd{g:Dpath(...)}, tandis que les méthodes préfixées par \cmd{g:Dhg\_} effectuent directement le tracé avec les options graphiques \argu{draw\_options} (chaîne de caractères transmise à la commande \drawcmd).
+
+\begin{itemize}
+    \item \cmd{ld.hg\_polyline(L, close)} et \cmd{g:Dhg\_polyline(L, close, draw\_options)} : construit ou dessine une ligne polygonale hyperbolique passant par les points de \argu{L} (fermée si \argu{close} vaut \val{true}, \val{false} par défaut). Supporte également les sommets idéaux sur la frontière (y compris \val{"inf"} en mode \val{"plane"}).
+
+    \item \cmd{ld.hg\_line(A, B)} et \cmd{g:Dhg\_line(A, B, draw\_options)} : construit ou dessine la droite hyperbolique (géodésique) passant par \argu{A} et \argu{B} (points intérieurs ou idéaux, y compris \val{"inf"} en mode \val{"plane"}). Accepte également une paire \cmd{\{A, B\}}.
+
+    \item \cmd{ld.hg\_iline(A, B)} et \cmd{g:Dhg\_iline(A, B, draw\_options)} : construit ou dessine la droite hyperbolique joignant deux points idéaux \argu{A} et \argu{B} situés sur la frontière ($|z|=1$ en mode \val{"disc"}, ou sur l'axe réel en mode \val{"plane"}, où l'un des points peut valoir \val{"inf"} ou \val{nil} pour désigner le point à l'infini).
+
+    \item \cmd{ld.hg\_circle(z0, r)} et \cmd{g:Dhg\_circle(z0, r, draw\_options)} : construit ou dessine le cercle hyperbolique de centre \argu{z0} et de rayon hyperbolique \argu{r}.
+
+    \item \cmd{g:Dhg\_horocycle(O, A, draw\_options)} : dessine l'horocycle tangent à la frontière au point idéal \argu{O} et passant par le point intérieur \argu{A}. En mode \val{"plane"}, si \argu{O} vaut \val{"inf"} ou \val{nil}, l'horocycle est une droite euclidienne horizontale passant par \argu{A}.
+
+    \item \cmd{g:Dhg\_angle(B, A, C, r, draw\_options)} : marque l'angle hyperbolique $\widehat{BAC}$ (notamment un angle droit) à l'aide des vecteurs tangents en \argu{A}, avec un rayon euclidien \argu{r}.
+
+    \item \cmd{g:Dhg\_markseg(A, B, n, len, dist, draw\_options)} : code le segment hyperbolique $[AB]$ avec \argu{n} traits de longueur \argu{len} (défaut \val{0.25}) espacés de \argu{dist} (défaut \val{0.0625}).
+\end{itemize}
+
+\subsubsection{Isométries et transformations}
+
+Dans les fonctions suivantes, l'argument \argu{L} peut être un affixe, une liste d'affixes ou une liste de listes d'affixes (incluant les points idéaux sur la frontière et \val{"inf"} en mode \val{"plane"}).
+
+\begin{itemize}
+    \item \cmd{ld.hg\_sym(L, axis)} : renvoie l'image de \argu{L} par la réflexion hyperbolique d'axe \argu{axis} = \cmd{\{A, B\}} (où \argu{A} et \argu{B} peuvent être intérieurs ou idéaux).
+
+    \item \cmd{ld.hg\_symC(L, C)} : renvoie l'image de \argu{L} par la symétrie centrale hyperbolique de centre \argu{C}.
+
+    \item \cmd{ld.hg\_rotate(L, alpha, C)} : renvoie l'image de \argu{L} par la rotation hyperbolique de centre \argu{C} et d'angle \argu{alpha} (en degrés).
+
+    \item \cmd{ld.hg\_shift(L, A, B)} : renvoie l'image de \argu{L} par la translation hyperbolique le long de la géodésique $(AB)$ qui envoie \argu{A} sur \argu{B}.
+\end{itemize}
+
+\subsubsection{Constructions géométriques}
+
+\begin{itemize}
+    \item \cmd{ld.hg\_mid(A, B)} : renvoie le milieu hyperbolique du segment $[AB]$.
+
+    \item \cmd{ld.hg\_tangentV(d, C)} : renvoie le vecteur unitaire tangent à la droite hyperbolique \argu{d} = \cmd{\{A, B\}} au point \argu{C}, orienté de \argu{A} vers \argu{B}.
+
+    \item \cmd{ld.hg\_perp(d, C)} : renvoie deux points définissant la perpendiculaire hyperbolique à la droite \argu{d} passant par \argu{C}.
+
+    \item \cmd{ld.hg\_perp\_bisector(A, B)} (ou \cmd{ld.hg\_med(A, B)}) : renvoie deux points définissant la médiatrice hyperbolique du segment $[AB]$.
+
+    \item \cmd{ld.hg\_bisector(B, A, C, external)} : renvoie deux points définissant la bissectrice intérieure (ou extérieure si \argu{external} vaut \val{true}, \val{false} par défaut) de l'angle hyperbolique $\widehat{BAC}$.
+
+    \item \cmd{ld.hg\_interD(d1, d2)} : renvoie le point d'intersection de deux droites hyperboliques \argu{d1} et \argu{d2}, ou \val{nil} si elles ne se coupent pas.
+
+    \item \cmd{ld.hg\_interL(L1, L2)} : renvoie la liste des points d'intersection de deux lignes polygonales hyperboliques \argu{L1} et \argu{L2}.
+
+    \item \cmd{ld.hg\_triangle\_angles(alpha, beta, gamma)} : renvoie les sommets \cmd{\{A, B, C\}} d'un triangle hyperbolique dont les angles intérieurs (en radians) sont \argu{alpha}, \argu{beta} et \argu{gamma} (avec $\alpha + \beta + \gamma < \pi$, sinon renvoie \val{nil}). Chaque angle peut également valoir \val{"inf"} (ou \val{0}) pour placer le sommet correspondant à l'infini sur la frontière (triangle idéal ou semi-idéal).
+
+    \item \cmd{ld.hg\_polyreg(n, p)} ou \cmd{ld.hg\_polyreg(center, vertex, nb)} :
+    \begin{itemize}
+        \item Première syntaxe : renvoie la liste des sommets d'un polygone régulier hyperbolique à \argu{n} côtés adapté au pavage régulier $\{n, p\}$ (avec $(n-2)(p-2) > 4$), centré à l'origine en mode \val{"disc"} ou en $i$ en mode \val{"plane"}.
+
+        \item Seconde syntaxe : renvoie la liste des sommets d'un polygone régulier à \argu{nb} côtés de centre \argu{center} dont le premier sommet est \argu{vertex}.
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Pavages hyperboliques}
+
+La méthode \cmd{g:Dhg\_tiling(P0, max\_level, options)} (ou \cmd{g:Dhg\_tiling(P0, options)}) génère un pavage hyperbolique par réflexions successives à partir d'un polygone fondamental \argu{P0} (y compris les polygones comportant des sommets idéaux).
+
+Les options disponibles dans la table \argu{options} sont :
+\begin{itemize}
+    \item \argu{min\_size} : taille minimale (en centimètres sur le graphique final) en dessous de laquelle une tuile n'est plus subdivisée (défaut \val{0.05} lorsqu'aucune profondeur \argu{max\_level} n'est imposée). Ce critère permet de remplir uniformément l'espace jusqu'à la frontière dans les deux modes.
+
+    \item \argu{max\_tiles} : nombre maximal de tuiles générées (défaut \val{35000}).
+
+    \item \argu{mode} : sélectionne les niveaux peints : \val{0} (défaut) peint uniquement les niveaux pairs avec \argu{fill}, \val{1} peint uniquement les niveaux impairs avec \argu{fill2} (ou \argu{fill}), et \val{2} peint les deux parités en alternant \argu{fill} (niveaux pairs) et \argu{fill2} (niveaux impairs).
+
+    \item \argu{draw} : couleur du contour des tuiles tracées (défaut \val{"none"}).
+
+    \item \argu{fill} : couleur de remplissage des tuiles paires (défaut \val{"blue"}). Lorsque \argu{fill} (et \argu{fill2}) vaut \val{"none"} et \argu{draw} est actif, toutes les tuiles sont tracées en filaire.
+
+    \item \argu{fill2} : couleur de remplissage des tuiles impaires (égale à \argu{fill} par défaut).
+
+    \item \argu{width} : épaisseur du trait en dixièmes de point (défaut \val{self.param.linewidth}).
+\end{itemize}
+
+\paragraph{NB}: Cette méthode utilise le module \emph{luadraw\_pdfliteral} et sa méthode\cmd{g:Dliteralpath()}, ce module est automatiquement chargé.
+
+\paragraph{Conditions géométriques et 2-coloriage.}
+Pour que le pavage par réflexions s'effectue sans chevauchement, les angles du polygone \argu{P0} doivent être des sous-multiples entiers de $\pi$ (ou nuls pour des sommets idéaux) :
+\begin{itemize}
+    \item Pour un triangle construit via \cmd{ld.hg\_triangle\_angles(pi/p, pi/q, pi/r)} avec $\frac{1}{p}+\frac{1}{q}+\frac{1}{r} < 1$ (où l'un ou plusieurs des paramètres $p, q, r$ peuvent valoir \val{"inf"}, comme le pavage modulaire $(2, 3, \infty)$), le pavage est toujours 2-coloriable en damier (\argu{mode} = \val{0}, \val{1} ou \val{2}).
+
+    \item Pour un polygone régulier $\{n, p\}$ construit via \cmd{ld.hg\_polyreg(n, p)} avec $(n-2)(p-2) > 4$, l'argument \argu{p} représente le nombre de polygones autour de chaque sommet. Un \textbf{2-coloriage alterné} (damier cohérent autour de chaque sommet) n'est possible que si \textbf{\argu{p} est pair} (par exemple $\{4, 6\}$, $\{5, 4\}$, $\{6, 4\}$ ou $\{3, 8\}$). Si \argu{p} est impair (comme $\{3, 7\}$ ou $\{5, 5\}$), le pavage reste valide mais doit être tracé en filaire en posant \argu{fill} = \val{"none"} et \argu{draw} = \val{"black"}.
+\end{itemize}
+
+\subsubsection{Exemples}
+
+\begin{demo}{Triangle remarquable dans les deux modèles de Poincaré (demi-plan et disque)}
+\begin{luadraw}{name=example1}
+local ld = luadraw
+local Z, cpx, pi = ld.cpx.Z, ld.cpx, math.pi
+require 'luadraw_hyperbolicg'
+ld.hg_mode = "plane"
+local g = ld.graph:new{ window = {-10, 10, 0, 10}, size = {18, 10} }
+local function draw(a,b,c)
+    -- triangle
+    g:Dhg_polyline({a,b,c}, true, "line width=0.6, fill=blue!30")
+    -- médiatrices et centre du cercle circonscrit
+    local Mab, Mbc = ld.hg_med(a,b), ld.hg_med(b,c)
+    local Mca = ld.hg_med(c,a)
+    local O = ld.hg_interD(Mab, Mbc)
+    local c1, a1, b1 = ld.hg_mid(a,b), ld.hg_mid(b,c), ld.hg_mid(c,a)
+    g:Dhg_line(Mab, "blue,dashed")
+    g:Dhg_line(Mbc, "blue,dashed")
+    g:Dhg_line(Mca, "blue,dashed")
+    g:Dhg_angle(b, c1, ld.hg_symC(O,c1))
+    g:Dhg_angle(c, a1, ld.hg_symC(O,a1))
+    g:Dhg_angle(c, b1, ld.hg_symC(O,b1))
+    g:Dhg_markseg(a,b1,1); g:Dhg_markseg(b1,c,1)
+    g:Dhg_markseg(b,c1,2); g:Dhg_markseg(c1,a,2)
+    g:Dhg_markseg(c,a1,3); g:Dhg_markseg(a1,b,3)
+    -- médianes
+    local G = ld.hg_interD({a,a1}, {b,b1})
+    g:Dhg_polyline({a,a1},'line width=0.6')
+    g:Dhg_polyline({b,b1},'line width=0.6')
+    g:Dhg_polyline({c,c1},'line width=0.6')
+    -- hauteurs
+    local Ha = ld.hg_perp({b,c},a)
+    local Hb = ld.hg_perp({c,a},b)
+    local Hc = ld.hg_perp({a,b},c)
+    local H = ld.hg_interD(Ha, Hb)
+    g:Linecolor("DarkGreen")
+    g:Dhg_line(Ha,'line width=0.6,dashed')
+    g:Dhg_line(Hb,'line width=0.6,dashed')
+    g:Dhg_line(Hc,'line width=0.6,dashed')
+    c1 = ld.hg_interD(Hc,{a,b}); g:Dhg_angle(c,c1,b)
+    b1 = ld.hg_interD(Hb,{a,c}); g:Dhg_angle(b,b1,c)
+    a1 = ld.hg_interD(Ha,{b,c}); g:Dhg_angle(a,a1,c)
+    -- cercle circonscrit
+    g:Dhg_circle(O, ld.hg_dist(a,O), "red,line width=0.8")
+    -- cercle inscrit
+    local Ba = ld.hg_bisector(b,a,c)
+    local Bb = ld.hg_bisector(a,b,c)
+    local I = ld.hg_interD(Ba, Bb)
+    local pI = ld.hg_interD({a,c}, ld.hg_perp({a,c},I))
+    g:Dhg_circle(I, ld.hg_dist(I,pI), "Gold, line width=0.8")
+    g:Filloptions("full","white"); g:Lineoptions("solid","black",6)
+    g:Ddots({a,b,c,O,G,H,I})
+    g:Filloptions("none","black")
+    g:Dlabel("$A$",a,{pos="NW"}, "$B$",b,{pos="SW"},
+        "$C$",c,{pos="SE"}, "$O$",O,{pos="W"},
+        "$G$",G,{pos="W"}, "$H$",H,{pos="N"}, "$I$",I,{pos="S"})
+end
+local A, B, C = Z(-3,5), Z(0.2,0.5), Z(4,3)
+g:Saveattr(); g:Viewport(-10,0,0,10); g:Coordsystem(-3.5,4.5,0,8)
+draw(A,B,C)
+g:Restoreattr()
+g:Dline({0,Z(0,1)}) -- séparateur
+g:Saveattr(); g:Viewport(0,10,0,10); g:Coordsystem(-1.1,1.1,-1.1,1.1)
+ld.hg_mode = "disc"
+g:Dcircle(0,1,"line width=1")
+draw(table.unpack(ld.hg_plane2disc({A,B,C})))
+g:Restoreattr()
+g:Show()
+\end{luadraw}
+\end{demo}
+
+\begin{demo}{Points idéaux, droites idéales et horocycles dans le disque de Poincaré}
+\begin{luadraw}{name=example2_horocycles}
+local ld = luadraw
+local Z, exp, pi = ld.cpx.Z, ld.cpx.exp, math.pi
+require 'luadraw_hyperbolicg'
+ld.hg_mode = "disc"
+local g = ld.graph:new{ window = {-1.2, 1.2, -1.2, 1.2}, size = {10, 10} }
+g:Dcircle(0, 1, "line width=1")
+-- Triangle idéal (angles 0, 0, 0)
+local T_ideal = ld.hg_triangle_angles("inf", "inf", "inf")
+g:Dhg_polyline(T_ideal, true, "fill=cyan!20, draw=blue, line width=0.8")
+-- Droite idéale reliant deux points du bord
+local U, V = exp(Z(0, 1)*pi/4), exp(Z(0, 1)*5*pi/4)
+g:Dhg_iline(U, V, "red, dashed, line width=0.8")
+-- Famille d'horocycles tangents au bord en O = 1
+local O = Z(1, 0)
+for _, x in ipairs({-0.6, -0.2, 0.2, 0.6}) do
+    g:Dhg_horocycle(O, Z(x, 0), "DarkGreen, line width=0.6")
+end
+g:Ddots({O, U, V})
+g:Dlabel("$O$",O,{pos="E"}, "$U$",U,{pos="NE"}, "$V$",V,{pos="SW"})
+g:Show()
+\end{luadraw}
+\end{demo}
+
+\begin{demo}{Transformations hyperboliques : rotation, translation et symétrie axiale}
+\begin{luadraw}{name=example3_transformations}
+local ld = luadraw
+local Z = ld.cpx.Z
+require 'luadraw_hyperbolicg'
+ld.hg_mode = "disc"
+local g = ld.graph:new{
+    window = {-1.15, 1.15, -1.15, 1.15}, size = {10, 10}
+}
+g:Dcircle(0, 1, "line width=1")
+-- Pentagone régulier d'angle au sommet pi/2 : {5, 4}
+local P0 = ld.hg_polyreg(5, 4)
+g:Dhg_polyline(P0, true, "fill=blue!30, draw=blue, line width=0.8")
+-- Rotation de 36° autour de l'origine
+local P_rot = ld.hg_rotate(P0, 36, 0)
+g:Dhg_polyline(P_rot, true, "draw=blue, dashed, line width=0.6")
+-- Translation hyperbolique de l'origine vers A
+local A = Z(0.55, 0.2)
+local P_shift = ld.hg_shift(P0, 0, A)
+g:Dhg_polyline(P_shift, true,
+    "fill=orange!35, draw=orange!80!black, line width=0.8")
+-- Symétrie hyperbolique par rapport à la droite (d)
+local d = {Z(-0.5, -0.4), Z(0.3, -0.6)}
+g:Dhg_line(d, "red, line width=0.8")
+local P_sym = ld.hg_sym(P0, d)
+g:Dhg_polyline(P_sym, true,
+    "fill=green!30, draw=DarkGreen, line width=0.8")
+g:Ddots({0, A})
+g:Dlabel("$O$", 0, {pos="NW"}, "$A$", A, {pos="E"})
+g:Show()
+\end{luadraw}
+\end{demo}
+
+\begin{demo}{Pavage régulier $\{7, 3\}$ dans le disque de Poincaré}
+\begin{luadraw}{name=example4_tiling_disc}
+local ld = luadraw
+require 'luadraw_hyperbolicg'
+ld.hg_mode = "disc"
+local g = ld.graph:new{ window = {-1.1, 1.1, -1.1, 1.1}, size = {10, 10} }
+local P0 = ld.hg_polyreg(7, 3)
+-- Niveaux pairs et impairs (mode = 2)
+g:Dhg_tiling(P0, {
+    fill = "RoyalBlue!70", fill2 = "CornflowerBlue!25",
+    draw = "white", mode = 2, width = 4
+})
+g:Dcircle(0, 1, "line width=1")
+g:Show()
+\end{luadraw}
+\end{demo}
+
+\begin{demo}{Pavage par triangles de Schwarz $(\frac{\pi}{2}, \frac{\pi}{3}, \frac{\pi}{7})$ dans le demi-plan de Poincaré}
+\begin{luadraw}{name=example5_tiling_plane}
+local ld = luadraw
+local Z, pi = ld.cpx.Z, math.pi
+require 'luadraw_hyperbolicg'
+ld.hg_mode = "plane"
+local g = ld.graph:new{ window = {-3, 3, 0, 3.5}, size = {12, 7} }
+-- Triangle de Schwarz (pi/2, pi/3, pi/7)
+local T0 = ld.hg_triangle_angles(pi/2, pi/3, pi/7)
+g:Dhg_tiling(T0, { fill = "Teal!60", draw = "black", width = 3 })
+g:Dline({Z(-3, 0), Z(3, 0)}, "line width=1")
+g:Show()
+\end{luadraw}
+\end{demo}
+
+\begin{demo}{Pavage du disque par un triangle semi-idéal $(\frac{\pi}{2}, \frac{\pi}{3}, 0)$}
+\begin{luadraw}{name=example6_ideal_tiling}
+local ld = luadraw
+local pi = math.pi
+require 'luadraw_hyperbolicg'
+ld.hg_mode = "disc"
+local g = ld.graph:new{ window = {-1.1, 1.1, -1.1, 1.1}, size = {10, 10} }
+-- Fond du disque dans la couleur secondaire
+g:Dcircle(0, 1, "fill=SkyBlue!30")
+-- Tuiles paires sans contour près des points idéaux
+local T0 = ld.hg_triangle_angles(pi/2, pi/3, "inf")
+g:Dhg_tiling(T0, {
+    fill = "MidnightBlue!75", draw = "none", min_size = 0.07
+})
+-- Bord du disque redessiné par-dessus
+g:Dcircle(0, 1, "line width=1")
+g:Show()
+\end{luadraw}
+\end{demo}

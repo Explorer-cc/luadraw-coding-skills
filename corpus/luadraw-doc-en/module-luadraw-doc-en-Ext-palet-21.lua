@@ -1,4 +1,4 @@
--- source: luadraw-v3.5/luadraw/doc/src/body-en/luadraw-doc-en-Ext-palettes.tex (Luacode block)
+-- source: luadraw-practice/luadraw-v3.8/doc/src/body-en/luadraw-doc-en-Ext-palettes.tex:8-17 (Luacode)
 local pal = require 'luadraw_palettes'
 local color = pal.Blackbody
 local BlackbodyTransformed = pal.getPal( -- returns a new palette

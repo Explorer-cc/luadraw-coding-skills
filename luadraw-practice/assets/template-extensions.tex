@@ -1,0 +1,122 @@
+% luadraw 3.7：decorations、spherical、povray、linprog
+% 先安装 luadraw 3.7 及其 extensions，再运行：
+% lualatex template-extensions.tex
+% 默认流程无需 PovRay，也无需 --shell-escape。
+\documentclass[border=10pt]{standalone}
+\usepackage[3d]{luadraw}
+
+\begin{document}
+
+% 示例 1：装饰标签与裁剪
+\begin{luadraw*}{name=decorations}
+  local ld = luadraw
+  local I = ld.cpx.I
+  require 'luadraw_decorations'
+  local g = ld.graph:new{window={-1, 5, -1, 5}, size={8, 8}}
+  g:Daxes({0, 1, 1}, {grid=true, gridcolor="lightgray", drawbox=true})
+  g:Dpolyline({1+I, 4+I, 4+4*I, 1+4*I}, {
+    close=true,
+    label="$ABCD$",
+    anchor=2.5+4*I, pos="N", dist=0.1,
+    draw_options="blue, line width=1pt",
+  })
+  -- 显式闭合裁剪路径；圆的填充使用 TikZ 选项字符串。
+  local clip_path = ld.polyline2path({2+2*I, 3+2*I, 3+3*I, 2+3*I}, true)
+  g:Beginclip(clip_path, false)
+  g:Dcircle(2.5+2.5*I, 2, "draw=red, fill=red!30")
+  g:Endclip(true, "black")
+  g:Show()
+\end{luadraw*}
+
+\hspace{1cm}
+
+% 示例 2：球面坐标轴与大圆弧围成的区域
+\begin{luadraw*}{name=spherical}
+  local ld = luadraw
+  local pt3d = ld.pt3d
+  require 'luadraw_spherical'
+  local g = ld.graph3d:new{
+    window3d={-2, 2, -2, 2, -2, 2},
+    viewdir={30, 60}, size={10, 10},
+  }
+  g:Define_sphere({
+    center=pt3d.Origin, radius=1.5, color="lightgray",
+    back=true, inside=true, front=true,
+  })
+  g:DSaxes(pt3d.Origin, {color="black", width=10})
+  -- DSfacet 接受球面顶点，自动连接大圆弧。
+  -- DSregion 则接受已采样的闭合球面曲线，不能仅传三个顶点。
+  g:DSfacet({1.5*pt3d.vecI, 1.5*pt3d.vecJ, 1.5*pt3d.vecK},
+    {fill="yellow", fillopacity=0.6, color="red"})
+  -- DS 方法先登记对象，必须调用 Dspherical 才真正绘制。
+  g:Dspherical()
+  g:Show()
+\end{luadraw*}
+
+\hspace{1cm}
+
+% 切割球另画，避免覆盖前面的球面区域。
+\begin{luadraw*}{name=cut-sphere}
+  local ld = luadraw
+  local pt3d = ld.pt3d
+  local g = ld.graph3d:new{
+    window3d={-2, 2, -2, 2, -2, 2},
+    viewdir={30, 60}, size={8, 8},
+  }
+  g:Dcut_sphere(pt3d.Origin, 1.5, {pt3d.Origin, pt3d.vecK},
+    {color="lightgray", section=true, section_options="fill=yellow!30"})
+  g:Show()
+\end{luadraw*}
+
+\hspace{1cm}
+
+% 示例 3（可选）：PovRay 场景导出，不参与默认编译。
+% 取消下列代码每行开头的 % 即可导出 _luadraw/pov-example.pov。
+% Pov_new 初始化，Pov_save 写文件；仅导出不需要外部程序。
+% 要渲染 PNG，安装 POV-Ray 3.7 或更新版，再手动运行：
+% povray +I_luadraw/pov-example.pov +O_luadraw/pov-example.png +W800 +H800 +A +FN
+% Windows 可在 POV-Ray GUI 中打开该 .pov 文件并渲染。
+% 若改用 g:Pov_exec("pov-example")，须启用 --shell-escape，
+% 并通过 Pov_new 的 pov_cmd 选项配置本机渲染器路径；
+% 随后 g:Pov_show("pov-example") 才会把渲染图片插入文档。
+%
+% \begin{luadraw*}{name=pov-example, auto=false}
+%   local ld = luadraw
+%   local pt3d = ld.pt3d
+%   require 'luadraw_povray'
+%   local g = ld.graph3d:new{
+%     window3d={-2, 2, -2, 2, -2, 2},
+%     viewdir={30, 60}, size={10, 10},
+%   }
+%   g:Pov_new()
+%   local facets = {
+%     {pt3d.Origin, pt3d.vecI, pt3d.vecI+pt3d.vecJ, pt3d.vecJ},
+%   }
+%   -- 开放面片不启用 csg；该选项供封闭实体用于 CSG 运算。
+%   -- PovRay 的 color 使用 RGB 数值表，不是 TikZ 或 PovRay 字符串。
+%   g:Pov_facet(facets, {color=ld.Red})
+%   g:Pov_polyline({pt3d.Origin, pt3d.vecK},
+%     {clip=true, color=ld.Blue, width=8})
+%   g:Pov_save("pov-example")
+% \end{luadraw*}
+
+% 示例 4：真正求解并绘制线性规划，而非手工画示意矩形
+\begin{luadraw*}{name=linprog}
+  local ld = luadraw
+  require 'luadraw_linprog'
+  local g = ld.graph:new{window={-1, 6, -1, 6}, size={8, 8}}
+  g:Daxes({0, 1, 1}, {grid=true, gridcolor="lightgray", drawbox=true})
+  -- 模块用 <、> 字符串表示半平面，并按边界多边形求极值。
+  -- 显式加入 x、y 非负约束，不把绘图窗口当作隐含约束。
+  local constraints = {"x+y<4", "2*x+y<6", "x<3", "y<3", "x>0", "y>0"}
+  local objectives = {"3*x+2*y"}
+  local polygon, solutions = ld.linprogSolve(constraints, -1, 6, -1, 6, objectives)
+  g:Dpolyline(polygon, true, "draw=blue, fill=lightgray")
+  g:DlinprogObjectiveLine(solutions[1],
+    {sense="max", color="red", dots=true, label="", mark_options="mark size=3pt"})
+  g:Dlabel("$\\max(3x+2y)="..solutions[1].max.."$", solutions[1].maxdot,
+    {pos="NE", node_options="text=red"})
+  g:Show()
+\end{luadraw*}
+
+\end{document}

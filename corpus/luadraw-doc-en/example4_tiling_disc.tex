@@ -1,0 +1,15 @@
+% source: luadraw-practice/luadraw-v3.8/doc/src/body-en/luadraw-doc-en-Ext-hyperbolicg.tex:244-257 (demo)
+\begin{luadraw}{name=example4_tiling_disc}
+local ld = luadraw
+require 'luadraw_hyperbolicg'
+ld.hg_mode = "disc"
+local g = ld.graph:new{ window = {-1.1, 1.1, -1.1, 1.1}, size = {10, 10} }
+local P0 = ld.hg_polyreg(7, 3)
+-- Even and odd levels (mode = 2)
+g:Dhg_tiling(P0, {
+    fill = "RoyalBlue!70", fill2 = "CornflowerBlue!25",
+    draw = "white", mode = 2, width = 4
+})
+g:Dcircle(0, 1, "line width=1")
+g:Show()
+\end{luadraw}

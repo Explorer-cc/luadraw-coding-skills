@@ -1,24 +1,32 @@
 # Style and state rules
 
-Canonical full text: `00-guide-en.md`, section 6.
+Full guide: `00-guide-en.md`, section 6. New v3.6–v3.8 signatures and
+implementation-specific caveats: [Version 3.8](06-version-3.8.md).
 
 ## Options and objects
 
 - Write only options that differ from defaults.
-- Look defaults up on the spot, per method, in the manual
-  (`src/body-en/` in the installed documentation) and the installed Luadraw
-  source (the directory of `luadraw.sty`). Never rely on experience, memory or example
-  code, and never carry a default from one method to another.
-- When a method's header comment and its code disagree, the code wins. For
-  example `luadraw_graph3d.lua:1453` lists `hiddenstyle="dotted"` and
-  `twoside=false`, but `:1467` and `:1469` use `ld.Hiddenlinestyle` and
-  `twoside = true`.
-- A default may be a global that other code changes: `ld.Hiddenlinestyle`
-  starts as `"dotted"` (`luadraw_graph3d.lua:46-48`) and some extensions
-  reassign it. The values quoted here are v3.5 illustrations, not a lookup
-  table.
-- If a default cannot be found, pass the option explicitly or ask. Set the
-  global `ld.Hiddenlinestyle` once or `hiddenstyle` per call, not both.
+- Check each method's defaults in the source and matching manual for the user's
+  specified version or, if none, the version the document loads. Never carry
+  a default from one method to another. The examples below cite the v3.8
+  snapshot: `luadraw-v3.8/files/` (including `extensions/`) and
+  `luadraw-v3.8/doc/src/body-en/`.
+- When a method's header comment and its code disagree, the code wins.
+  For example, the `addFacet` header in `luadraw-v3.8/files/luadraw_graph3d.lua`
+  advertises `hiddenstyle="dotted"` and `twoside=false`; the method body uses
+  `hiddenstyle = args.hiddenstyle or ld.Hiddenlinestyle` and defaults
+  `twoside` to `true`.
+- A default may be a mutable global: `ld.Hiddenlinestyle` starts as
+  `"dotted"` and the graph3d constructor resets it
+  (`luadraw-v3.8/files/luadraw_graph3d.lua`, constructor). Set overrides
+  after creating the graph, not before. The spherical extension also
+  temporarily replaces and restores this global (`luadraw_spherical.lua`).
+- If a default cannot be found, pass the option explicitly or ask. The v3.5
+  guide warned against specifying the same style twice. In `addFacet`, a
+  per-call `hiddenstyle` overrides the global fallback; the two do not cancel.
+- In `DlinprogHalfPlanes`, `inverse` starts at `true` and its value carries
+  over to later constraint/option pairs in that call. Do not assume every
+  omitted option resets to the method's initial default.
 - Put structural options in Lua tables.
 - Put TikZ appearance in `draw_options` or the method's documented style
   string.
@@ -78,8 +86,8 @@ The target shape is a short script that states what exists, not how to paint it.
 - A helper's parameter is data (`drawScene(solid)`). Never pass a drawing
   callback (`draw_common(shape)`), and never let a helper capture many outer
   locals through a closure.
-- Never wrap one Luadraw call in a local helper (`label` around `Dlabel3d`).
-  Pass `(text, anchor, options)` triples to one `g:Dlabel3d`; put the shared node
+- Do not wrap a single call just to rename it (`label` around `Dlabel3d`).
+  Batch `(text, anchor, options)` triples in one `g:Dlabel3d`; put the shared node
   style in `pictureoptions`.
 - Do not hand-compute label or annotation offsets, and do not `Rotate3d` the
   whole scene when `viewdir` is enough.

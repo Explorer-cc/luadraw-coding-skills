@@ -4,19 +4,29 @@ Canonical full text: `00-guide-en.md`.
 
 ## Source priority
 
-1. Installed manual: `luadraw-doc-en.pdf` and `src/body-en/` (see `SKILL.md`,
-   Resources) — official documentation;
-2. Installed Luadraw source (directory of `luadraw.sty`, plus `extensions/`) —
-   implementation and extension APIs;
-3. `corpus/luadraw-doc-en/` — complete official demos (optional archive);
-4. `corpus/stackexchange/` — author answers, with score as a quality signal
-   (optional archive);
-5. `corpus/github-discussions/` — discussion examples and fixes (optional
-   archive).
+Target the user's specified version. If none is specified, use the package the document actually loads; consult the compilation log to identify it.
 
-Items 3–5 are an archive that this skill does not ship; items 1–2 suffice. An
-archived snippet may be useful as an API reference without being a standalone
-compilable document.
+1. The target implementation, including extensions and `luadraw.sty` —
+   authoritative for names, defaults, and behavior;
+2. Its matching manual — explanations, restrictions, and complete demos;
+3. `corpus/luadraw-doc-en/` — extracted `demo`, `Luacode` and `TeXcode`
+   blocks from the repository's v3.8 English manual;
+4. `corpus/luadraw-doc-history/` — older manual listings retained when they
+   differ from the current extracts; use them to compare techniques;
+5. `corpus/stackexchange/` and `corpus/github-discussions/` — the author's
+   community answers and fixes. The Stack Exchange filename includes the
+   answer score: use it to find leads, not as evidence for an API contract.
+
+The `luadraw-v3.8/` prefix identifies snapshot evidence, not a required skill
+path or runtime. The snapshot contains `files/` (including `extensions/`),
+`doc/src/body-en/` and `doc/luadraw-doc-en.pdf`. The skill works without that tree.
+In this repository the alias resolves to `luadraw-practice/luadraw-v3.8/`;
+the package declaration is `2026/12/06 version 3.8`.
+The corpus is available in the repository, not required by the standalone
+skill. See `corpus/README.md` for its inventory and naming rules. A block
+can be a fragment rather than a complete LuaLaTeX document. For release
+details and discrepancies between History and implementation, see
+[Version 3.8](06-version-3.8.md).
 
 ## Asset conventions
 
@@ -26,9 +36,11 @@ compilable document.
 - `.obj`: Wavefront OBJ data; source comment uses `#`.
 - `.txt`: terminal output or prose; source comment uses `#`.
 
-Cite Luadraw source as `file:line` relative to the directory of `luadraw.sty`;
-treat line numbers as navigational hints for v3.5. After moving or editing an
-asset, recheck every reference to it.
+Cite the source file and symbol (for example, `luadraw_graph3d.lua`,
+`Classifyfacet`); cite a manual section by title or a demo by `name=`.
+If a corpus file moves or its body changes, recheck references to it in both
+guides and topic pages. An old `file:line` may still exist but point to a
+different example; keep the original attribution when citing a historical body.
 
 ## Verification levels
 
@@ -36,19 +48,18 @@ asset, recheck every reference to it.
 - Luadraw code change: compile a representative LuaLaTeX document.
 - Rendering change: inspect the generated PDF or image, not only logs.
 - Animation change: exercise at least the first, middle, and final frame.
-- Reference-only change: check that every cited file exists and cited lines are
-  still within the file.
+- Reference-only change: check that the named symbol, section or example
+  contains the behavior being described.
 
 A successful syntax check does not prove that a Luadraw method exists or that
 TikZ options render correctly. Report the actual check performed.
 
 ## Option defaults
 
-Before omitting or writing an option, open the method in
-the installed Luadraw source (directory of `luadraw.sty`) and read the current code, plus the matching manual
-section. Report the file and line used. Experience, memory and example code are
-not evidence of a default. Header comments can be stale; the code is
-authoritative.
+Before omitting or writing an option, read the method in the target source
+and consult the matching manual section. Report the source used.
+Experience, memory, example code, and History entries are not evidence of a
+default. Header comments can be stale; implementation wins.
 
 ## Full checklist
 

@@ -1,4 +1,4 @@
--- source: luadraw-v3.5/luadraw/doc/src/body-en/luadraw-doc2d-en-section-7-Adding-Your-Own-Methods.tex (Luacode block)
+-- source: luadraw-practice/luadraw-v3.8/doc/src/body-en/luadraw-doc2d-en-section-7-Adding-Your-Own-Methods.tex:138-159 (Luacode)
 local ld = luadraw
 local cpx = ld.cpx
 local Z = cpx.Z
